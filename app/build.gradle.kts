@@ -12,8 +12,8 @@ android {
         applicationId = "com.wizlabs.pdfmaster"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
-        versionName = "1.5.1"
+        versionCode = 12
+        versionName = "1.5.2"
         // Ship only English resources (drops dozens of unused library translations).
         resourceConfigurations += listOf("en")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -88,7 +88,7 @@ dependencies {
     implementation("androidx.camera:camera-view:$camerax")
 
     // Edge detection, perspective correction and scan filters, all on-device.
-    implementation("org.opencv:opencv:4.10.0")
+    implementation("org.opencv:opencv:4.12.0")
     // Writing PDFs (with an invisible OCR text layer) and reading text for search.
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     // Text recognition with the model bundled inside the APK (no download, no Play services model).
