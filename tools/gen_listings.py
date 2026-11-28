@@ -1,43 +1,46 @@
 #!/usr/bin/env python3
 """Writes fastlane/metadata/android/<locale>/{title,short_description,full_description}.txt and
-changelogs/13.txt for the 12 locales, plus store-assets/LISTING_COUNTS.md. Non-English texts are
+changelogs/14.txt for the 12 locales, plus store-assets/LISTING_COUNTS.md. Non-English texts are
 machine translated and NOT native-reviewed (flagged in STATUS.md)."""
 import os, io
-FULL_EN = """PDF Master turns your phone into a document scanner and PDF toolkit.
-Scan, sign, fill and fix PDFs — with no watermark, no account and no subscription.
-Your files stay on your phone.
+FULL_EN = """Wiz PDF Master is a document scanner and PDF tool for your phone. Scan documents to PDF, sign a PDF, fill and sign forms, and fix pages, with no watermark, no account and no subscription. Your files stay on your phone.
 
-SCAN TO PDF
-• Auto edge detection and auto-capture, batch scanning, book mode (two pages in one shot)
+SCAN DOCUMENTS TO PDF
+• Auto edge detection and auto-capture, batch scanning, book mode (two pages from one photo)
 • Clean looks: Magic colour, grayscale, black & white, shadow removal
-• ID card scan, QR and barcode scan
-• Searchable PDFs with OCR (Latin, Hindi/Devanagari, Chinese, Japanese, Korean)
+• ID card scanner, QR and barcode scanner
+• OCR makes PDFs searchable: Latin, Hindi (Devanagari), Chinese, Japanese and Korean text
 
-SIGN & FILL
-• Draw or photograph your signature; place it on any page or all pages
-• Fill & Sign: add text, dates, ticks, initials and your saved details
+SIGN & FILL FORMS
+• Draw or photograph your signature and place it on one page or all pages
+• Fill & Sign: text, dates, ticks, initials and your saved details
 • Add text and notes to any PDF
 
 PDF TOOLS
-• Merge, split, organise pages, compress to a size you choose
-• Images to PDF, PDF to JPG, export text (TXT / Word, text only)
+• Merge PDF files, split PDF pages, organise pages
+• Compress PDF to a size you choose
+• Image to PDF and PDF to JPG
+• Export text (TXT, or Word text only)
 • Watermark, page numbers, password protect or unlock
-• Print, share as images or one long image
+• Share as images or one long image
 
-READ
-• Fast reader with search, thumbnails, night mode and resume
+PDF READER
+• Fast PDF reader with search, thumbnails, night mode and resume
 • Read aloud with your phone's voices
 • Folders and favourites to keep things tidy
+
+PRIVACY
+Your scans and PDFs stay on your phone. There is no account to create.
 
 12 languages. Made by Wiz Labs."""
 NOTES_EN = """• New look and a friendly helper, Paige
 • Fill & Sign: text, dates, ticks, initials, saved details
 • Folders, favourites and sorting
-• Book mode, smart file names, Word (text only) export, print, read aloud
-• 12 languages, scan shortcuts, quick tile and widget"""
+• Book mode, smart file names, Word (text only) export, read aloud
+• 12 languages"""
 L = {
- "en-US": ("PDF Master: Scanner & Sign PDF", "Scan documents to PDF, sign & fill forms, OCR. No watermark, no account.", FULL_EN, NOTES_EN),
- "hi-IN": ("PDF Master: स्कैनर और साइन", "दस्तावेज़ PDF में स्कैन करें, साइन करें, फ़ॉर्म भरें, OCR। न वॉटरमार्क, न खाता।",
+ "en-US": ("Wiz PDF Master: Scanner & Sign", "Scan to PDF, sign & fill forms, OCR. No watermark, no account, no subscription.", FULL_EN, NOTES_EN),
+ "hi-IN": ("Wiz PDF Master: स्कैनर और साइन", "दस्तावेज़ PDF में स्कैन करें, साइन करें, फ़ॉर्म भरें, OCR। न वॉटरमार्क, न खाता।",
   """PDF Master आपके फ़ोन को दस्तावेज़ स्कैनर और PDF टूलकिट बना देता है।
 PDF स्कैन करें, साइन करें, भरें और ठीक करें — बिना वॉटरमार्क, बिना खाते और बिना सब्सक्रिप्शन के। आपकी फ़ाइलें आपके फ़ोन में ही रहती हैं।
 
@@ -64,7 +67,7 @@ PDF टूल
 • फ़ोल्डर और तारांकित दस्तावेज़
 
 12 भाषाएँ। Wiz Labs द्वारा।""", "• नया रूप और साथी Paige\n• भरें और साइन करें: टेक्स्ट, तारीख़, निशान, आद्याक्षर\n• फ़ोल्डर, तारांकित और क्रम\n• बुक मोड, स्मार्ट नाम, Word (केवल टेक्स्ट), प्रिंट, ज़ोर से पढ़ना\n• 12 भाषाएँ, शॉर्टकट, क्विक टाइल और विजेट"),
- "es-419": ("PDF Master: Escáner y firma", "Escanea a PDF, firma y rellena formularios, OCR. Sin marca de agua ni cuenta.",
+ "es-419": ("Wiz PDF Master: Escáner, firma", "Escanea a PDF, firma y rellena formularios, OCR. Sin marca de agua ni cuenta.",
   """PDF Master convierte tu teléfono en un escáner de documentos y un kit de herramientas PDF.
 Escanea, firma, rellena y arregla PDF, sin marca de agua, sin cuenta y sin suscripción. Tus archivos se quedan en tu teléfono.
 
@@ -91,7 +94,7 @@ LEER
 • Carpetas y destacados
 
 12 idiomas. Hecho por Wiz Labs.""", "• Nuevo diseño y una ayudante, Paige\n• Rellenar y firmar: texto, fechas, marcas, iniciales\n• Carpetas, destacados y orden\n• Modo libro, nombres inteligentes, Word (solo texto), imprimir, lectura en voz alta\n• 12 idiomas, accesos directos, mosaico y widget"),
- "pt-BR": ("PDF Master: Scanner e Assinar", "Digitalize em PDF, assine, preencha formulários, OCR. Sem marca d'água e conta.",
+ "pt-BR": ("Wiz PDF Master: Scanner PDF", "Digitalize em PDF, assine, preencha formulários, OCR. Sem marca d'água e conta.",
   """O PDF Master transforma seu celular em um scanner de documentos e um kit de ferramentas PDF.
 Digitalize, assine, preencha e ajuste PDFs, sem marca d'água, sem conta e sem assinatura. Seus arquivos ficam no seu celular.
 
@@ -118,7 +121,7 @@ LER
 • Pastas e favoritos
 
 12 idiomas. Feito pela Wiz Labs.""", "• Visual novo e uma ajudante, a Paige\n• Preencher e assinar: texto, datas, vistos, iniciais\n• Pastas, favoritos e ordenação\n• Modo livro, nomes inteligentes, Word (somente texto), imprimir, leitura em voz alta\n• 12 idiomas, atalhos, bloco rápido e widget"),
- "id": ("PDF Master: Pemindai & TTD", "Pindai ke PDF, tanda tangan & isi formulir, OCR. Tanpa watermark dan akun.",
+ "id": ("Wiz PDF Master: Pemindai PDF", "Pindai ke PDF, tanda tangan & isi formulir, OCR. Tanpa watermark dan akun.",
   """PDF Master mengubah ponsel Anda menjadi pemindai dokumen dan perangkat PDF.
 Pindai, tanda tangani, isi, dan rapikan PDF, tanpa watermark, tanpa akun, tanpa langganan. File Anda tetap di ponsel.
 
@@ -145,7 +148,7 @@ BACA
 • Folder dan bintang
 
 12 bahasa. Dibuat oleh Wiz Labs.""", "• Tampilan baru dan pendamping, Paige\n• Isi & Tanda tangan: teks, tanggal, centang, inisial\n• Folder, bintang, dan urutan\n• Mode buku, nama pintar, Word (hanya teks), cetak, baca nyaring\n• 12 bahasa, pintasan, tile cepat, dan widget"),
- "ar": ("PDF Master: ماسح وتوقيع PDF", "امسح المستندات إلى PDF ووقّع واملأ النماذج، OCR. بلا علامة مائية ولا حساب.",
+ "ar": ("Wiz PDF Master: ماسح وتوقيع", "امسح المستندات إلى PDF ووقّع واملأ النماذج، OCR. بلا علامة مائية ولا حساب.",
   """يحوّل PDF Master هاتفك إلى ماسح مستندات وأدوات PDF.
 امسح ووقّع واملأ وأصلح ملفات PDF، بلا علامة مائية ولا حساب ولا اشتراك. تبقى ملفاتك على هاتفك.
 
@@ -172,7 +175,7 @@ BACA
 • مجلدات ومفضّلة
 
 12 لغة. من Wiz Labs.""", "• مظهر جديد ومساعدة لطيفة اسمها Paige\n• تعبئة وتوقيع: نص وتواريخ وعلامات\n• مجلدات ومفضّلة وفرز\n• وضع الكتاب وأسماء ذكية وWord (نص فقط) وطباعة وقراءة بصوت عالٍ\n• 12 لغة واختصارات وبلاطة سريعة وأداة"),
- "ru-RU": ("PDF Master: сканер и подпись", "Сканируйте в PDF, подписывайте, заполняйте формы. Без водяных знаков и аккаунта.",
+ "ru-RU": ("Wiz PDF Master: скан и подпись", "Сканируйте в PDF, подписывайте, заполняйте формы. Без водяных знаков и аккаунта.",
   """PDF Master превращает телефон в сканер документов и набор инструментов для PDF.
 Сканируйте, подписывайте, заполняйте и исправляйте PDF — без водяных знаков, без аккаунта и без подписки. Ваши файлы остаются на телефоне.
 
@@ -199,7 +202,7 @@ BACA
 • Папки и избранное
 
 12 языков. Сделано Wiz Labs.""", "• Новый вид и помощница Paige\n• Заполнить и подписать: текст, даты, галочки, инициалы\n• Папки, избранное и сортировка\n• Режим книги, умные имена, Word (только текст), печать, чтение вслух\n• 12 языков, ярлыки, плитка и виджет"),
- "tr-TR": ("PDF Master: Tarayıcı ve İmza", "Belgeleri PDF'ye tara, imzala ve form doldur, OCR. Filigran ve hesap yok.",
+ "tr-TR": ("Wiz PDF Master: Tara ve İmzala", "Belgeleri PDF'ye tara, imzala ve form doldur, OCR. Filigran ve hesap yok.",
   """PDF Master telefonunuzu belge tarayıcıya ve PDF araç takımına çevirir.
 PDF'leri tarayın, imzalayın, doldurun ve düzeltin — filigran, hesap ve abonelik olmadan. Dosyalarınız telefonunuzda kalır.
 
@@ -226,7 +229,7 @@ OKU
 • Klasörler ve yıldızlılar
 
 12 dil. Wiz Labs yapımı.""", "• Yeni görünüm ve yardımcı Paige\n• Doldur ve İmzala: metin, tarih, onay, baş harfler\n• Klasörler, yıldızlılar ve sıralama\n• Kitap modu, akıllı adlar, Word (yalnızca metin), yazdırma, sesli okuma\n• 12 dil, kısayollar, hızlı kutucuk ve widget"),
- "vi": ("PDF Master: Quét & Ký PDF", "Quét thành PDF, ký và điền biểu mẫu, OCR. Không hình mờ, không tài khoản.",
+ "vi": ("Wiz PDF Master: Quét & Ký PDF", "Quét thành PDF, ký và điền biểu mẫu, OCR. Không hình mờ, không tài khoản.",
   """PDF Master biến điện thoại của bạn thành máy quét tài liệu và bộ công cụ PDF.
 Quét, ký, điền và chỉnh sửa PDF — không hình mờ, không tài khoản, không đăng ký. Tệp của bạn ở lại trên điện thoại.
 
@@ -253,7 +256,7 @@ CÔNG CỤ PDF
 • Thư mục và gắn sao
 
 12 ngôn ngữ. Của Wiz Labs.""", "• Giao diện mới và trợ lý Paige\n• Điền & Ký: văn bản, ngày, dấu tích, chữ cái đầu\n• Thư mục, gắn sao và sắp xếp\n• Chế độ sách, tên thông minh, Word (chỉ văn bản), in, đọc to\n• 12 ngôn ngữ, lối tắt, ô nhanh và widget"),
- "fr-FR": ("PDF Master : Scanner & Signer", "Scannez en PDF, signez, remplissez, OCR. Sans filigrane ni compte.",
+ "fr-FR": ("Wiz PDF Master: Scan & Signer", "Scannez en PDF, signez, remplissez, OCR. Sans filigrane ni compte.",
   """PDF Master transforme votre téléphone en scanner de documents et en boîte à outils PDF.
 Scannez, signez, remplissez et corrigez des PDF, sans filigrane, sans compte et sans abonnement. Vos fichiers restent sur votre téléphone.
 
@@ -280,7 +283,7 @@ LIRE
 • Dossiers et favoris
 
 12 langues. Créé par Wiz Labs.""", "• Nouveau look et une assistante, Paige\n• Remplir et signer : texte, dates, coches, initiales\n• Dossiers, favoris et tri\n• Mode livre, noms intelligents, Word (texte seul), impression, lecture à voix haute\n• 12 langues, raccourcis, tuile rapide et widget"),
- "de-DE": ("PDF Master: Scanner & Signatur", "Als PDF scannen, signieren, Formulare füllen. Ohne Wasserzeichen, ohne Konto.",
+ "de-DE": ("Wiz PDF Master: Scan & Sign", "Als PDF scannen, signieren, Formulare füllen. Ohne Wasserzeichen, ohne Konto.",
   """PDF Master macht Ihr Handy zum Dokumentenscanner und PDF-Werkzeugkasten.
 Scannen, signieren, ausfüllen und bearbeiten Sie PDFs — ohne Wasserzeichen, ohne Konto und ohne Abo. Ihre Dateien bleiben auf Ihrem Handy.
 
@@ -307,7 +310,7 @@ LESEN
 • Ordner und Markierungen
 
 12 Sprachen. Von Wiz Labs.""", "• Neues Design und eine Helferin, Paige\n• Ausfüllen & Signieren: Text, Datum, Haken, Initialen\n• Ordner, Markierungen und Sortierung\n• Buchmodus, smarte Namen, Word (nur Text), Drucken, Vorlesen\n• 12 Sprachen, Verknüpfungen, Schnelleinstellung und Widget"),
- "bn-BD": ("PDF Master: স্ক্যানার ও সই PDF", "PDF-এ স্ক্যান, সই ও ফর্ম পূরণ, OCR। ওয়াটারমার্ক ও অ্যাকাউন্ট নয়।",
+ "bn-BD": ("Wiz PDF Master: স্ক্যান ও সই", "PDF-এ স্ক্যান, সই ও ফর্ম পূরণ, OCR। ওয়াটারমার্ক ও অ্যাকাউন্ট নয়।",
   """PDF Master আপনার ফোনকে নথি স্ক্যানার ও PDF টুলকিট বানায়।
 PDF স্ক্যান, সই, পূরণ ও ঠিক করুন — ওয়াটারমার্ক, অ্যাকাউন্ট বা সাবস্ক্রিপশন ছাড়াই। আপনার ফাইল আপনার ফোনেই থাকে।
 
@@ -339,7 +342,9 @@ rows = ["| Locale | Title | Short | Full | Notes (<=500) |", "|---|---|---|---|-
 bad = False
 for loc, (t, s, f, n) in L.items():
     d = f"fastlane/metadata/android/{loc}"; os.makedirs(d + "/changelogs", exist_ok=True)
-    for name, txt in (("title.txt", t), ("short_description.txt", s), ("full_description.txt", f), ("changelogs/13.txt", n)):
+    if loc != "en-US":
+        n = n.rsplit("\n", 1)[0]  # drop the unverified last bullet (shortcuts, quick tile, widget)
+    for name, txt in (("title.txt", t), ("short_description.txt", s), ("full_description.txt", f), ("changelogs/14.txt", n)):
         open(f"{d}/{name}", "w", encoding="utf-8").write(txt + ("\n" if name != "title.txt" else ""))
     lim = (len(t) <= 30, len(s) <= 80, len(f) <= 4000, len(n) <= 500)
     bad |= not all(lim)

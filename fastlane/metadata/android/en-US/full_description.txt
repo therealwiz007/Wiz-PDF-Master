@@ -1,27 +1,30 @@
-PDF Master turns your phone into a document scanner and PDF toolkit.
-Scan, sign, fill and fix PDFs — with no watermark, no account and no subscription.
-Your files stay on your phone.
+Wiz PDF Master is a document scanner and PDF tool for your phone. Scan documents to PDF, sign a PDF, fill and sign forms, and fix pages, with no watermark, no account and no subscription. Your files stay on your phone.
 
-SCAN TO PDF
-• Auto edge detection and auto-capture, batch scanning, book mode (two pages in one shot)
+SCAN DOCUMENTS TO PDF
+• Auto edge detection and auto-capture, batch scanning, book mode (two pages from one photo)
 • Clean looks: Magic colour, grayscale, black & white, shadow removal
-• ID card scan, QR and barcode scan
-• Searchable PDFs with OCR (Latin, Hindi/Devanagari, Chinese, Japanese, Korean)
+• ID card scanner, QR and barcode scanner
+• OCR makes PDFs searchable: Latin, Hindi (Devanagari), Chinese, Japanese and Korean text
 
-SIGN & FILL
-• Draw or photograph your signature; place it on any page or all pages
-• Fill & Sign: add text, dates, ticks, initials and your saved details
+SIGN & FILL FORMS
+• Draw or photograph your signature and place it on one page or all pages
+• Fill & Sign: text, dates, ticks, initials and your saved details
 • Add text and notes to any PDF
 
 PDF TOOLS
-• Merge, split, organise pages, compress to a size you choose
-• Images to PDF, PDF to JPG, export text (TXT / Word, text only)
+• Merge PDF files, split PDF pages, organise pages
+• Compress PDF to a size you choose
+• Image to PDF and PDF to JPG
+• Export text (TXT, or Word text only)
 • Watermark, page numbers, password protect or unlock
-• Print, share as images or one long image
+• Share as images or one long image
 
-READ
-• Fast reader with search, thumbnails, night mode and resume
+PDF READER
+• Fast PDF reader with search, thumbnails, night mode and resume
 • Read aloud with your phone's voices
 • Folders and favourites to keep things tidy
+
+PRIVACY
+Your scans and PDFs stay on your phone. There is no account to create.
 
 12 languages. Made by Wiz Labs.
