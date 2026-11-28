@@ -2,10 +2,15 @@
 
 **Scan, sign, fill and fix PDFs — no watermark, no account, no subscription. Your documents stay on your phone.** A Wiz Labs app: document scanner, PDF signer, Fill & Sign, PDF toolkit and fast reader, all processed on-device.
 
-- Package: `com.wizlabs.pdfmaster` · Launcher label: **PDF Master** (full name "Wiz PDF Master" in About) · Play title: *PDF Master: Scanner & Sign PDF*
-- Version **2.0.0 (13)** · min Android 8.0 (API 26), target API 36
+- Package: `com.wizlabs.pdfmaster` · Launcher label: **PDF Master** (full name "Wiz PDF Master" in About) · Play title: *Wiz PDF Master: Scanner & Sign*
+- Version **2.0.1 (14)** (2.0.0 (13) is the release in Play review) · min Android 8.0 (API 26), target API 36
 - Kotlin + Jetpack Compose, **Ruby Ink** look (light + dark), Outfit headings, mascot **Paige**, 12 UI languages
 - Permissions: `CAMERA`, `VIBRATE`, `INTERNET`, `ACCESS_NETWORK_STATE` (Google Play services components, in-app update check and, in a later release, ads). **No ads and no ad SDK in this version.**
+
+## What's new in 2.0.1
+- New text-free store and launcher icon (ink tile, scan brackets, page and signature); launcher label unchanged
+- Store listing rewrite: title "Wiz PDF Master: Scanner & Sign", new short description, feature graphic
+- Code: only the launcher, splash and icon resources changed; no feature change
 
 ## What's new in 2.0.0
 - Full redesign (Ruby Ink) with a new text-free icon, animated splash, onboarding and the mascot Paige (code-drawn, 10 emotions, tap reactions, battery- and reduce-motion-aware)

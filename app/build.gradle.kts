@@ -12,8 +12,8 @@ android {
         applicationId = "com.wizlabs.pdfmaster"
         minSdk = 26
         targetSdk = 36
-        versionCode = 13
-        versionName = "2.0.0"
+        versionCode = 14
+        versionName = "2.0.1"
         // The 12 UI languages (handoff N11); drops the many unused library translations.
         resourceConfigurations += listOf("en", "hi", "es", "pt-rBR", "in", "ar", "ru", "tr", "vi", "fr", "de", "bn")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

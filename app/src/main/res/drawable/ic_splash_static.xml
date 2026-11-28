@@ -1,15 +1,12 @@
+<!-- Text-free icon v2 (ink scan): ruby scan brackets, white page with folded corner, ruby signature. Safe zone 21..87. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <group android:name="page">
-        <path android:fillColor="#D61F56"
-            android:pathData="M34,31 Q34,27 38,27 L60,27 L74,41 L74,77 Q74,81 70,81 L38,81 Q34,81 34,77 Z" />
-        <path android:fillColor="#A3123F" android:pathData="M60,27 L60,37 Q60,41 64,41 L74,41 Z" />
-        <path android:strokeColor="#FFFFFF" android:strokeWidth="2.8" android:strokeLineCap="round"
-            android:pathData="M41,72 C45,62 49,75 54,68 S61,66 67,70" />
-    </group>
-    <group android:name="beam">
-        <path android:fillColor="#4DFF6A95" android:pathData="M28,50 h52 v9 h-52 z" />
-        <path android:fillColor="#FF3D78" android:pathData="M30,52.5 h48 v4 h-48 z" />
-    </group>
+    <path android:strokeColor="#FF3D78" android:strokeWidth="4" android:strokeLineCap="round"
+        android:pathData="M22,38 V28 Q22,22 28,22 H38 M70,22 H80 Q86,22 86,28 V38 M86,70 V80 Q86,86 80,86 H70 M38,86 H28 Q22,86 22,80 V70" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M39,32 Q39,30 41,30 L60,30 L69,39 L69,77 Q69,79 67,79 L41,79 Q39,79 39,77 Z" />
+    <path android:fillColor="#E9D5DC" android:pathData="M60,30 L60,37 Q60,39 62,39 L69,39 Z" />
+    <path android:strokeColor="#D61F56" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M44,64 C48,54 52,68 56,60 S62,58 65,62" />
 </vector>
