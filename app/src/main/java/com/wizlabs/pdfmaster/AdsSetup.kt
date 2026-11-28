@@ -26,8 +26,14 @@ object AdsSetup {
     /** Never anything here: working screens, the camera and anything private (plan 3.4). */
     private val noAdScreens = setOf(
         "Camera", "Review", "Crop", "Viewer", "Protect", "Form", "Qr", "Annotate",
-        "Stamp", "Pages", "Merge", "Compress", "ToJpg"
+        "Stamp", "Pages", "Merge", "Compress", "ToJpg",
+        // 2.0.0: sign / fill / add-text run inside the Viewer; these are the sheets and first-run screens.
+        "Onboarding", "ExportSheet", "Print", "ReadAloud", "FillSign"
     )
+
+    /** Ad slots (handoff 16A): the screen each one lives on. All render nothing while [ENABLED] is false. */
+    val slotScreens = mapOf("library" to HOME, "tools" to TOOLS, "export_exit" to EXPORT_DONE, "adfree" to SETTINGS)
+    val noAdScreenNames: Set<String> get() = noAdScreens
 
     /** Native card in the library only once there are this many documents (plan 3.10). */
     const val NATIVE_MIN_DOCS = 3
