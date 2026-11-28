@@ -1,5 +1,6 @@
 package com.wizlabs.pdfmaster
 
+import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -181,6 +182,7 @@ private fun CameraContent(nav: Nav) {
         if (nav.stack.size >= 2 && nav.stack[nav.stack.size - 2] == Screen.Review) nav.pop() else nav.replace(Screen.Review)
     }
 
+    var bookMode by remember { mutableStateOf(false) }
     fun capture() {
         if (capturing) return
         capturing = true
@@ -203,19 +205,22 @@ private fun CameraContent(nav: Nav) {
             val file = File(ScanSession.dir(ctx), "${System.nanoTime()}.jpg")
             val saved = imageCapture.saveTo(file, mainExecutor)
             runCatching { control?.cancelFocusAndMetering() }
-            val page = if (saved.isFailure) null else withContext(Dispatchers.Default) {
+            // Book mode (N5): one shot of an open book becomes two pages.
+            val files = if (saved.isFailure) emptyList() else if (bookMode && !idMode) (withContext(Dispatchers.Default) { BookSpread.split(file) } ?: listOf(file)) else listOf(file)
+            val pages = files.mapNotNull { f -> withContext(Dispatchers.Default) {
                 // Corners, focus, look and orientation are judged on a mid-size decode; the full
                 // photo is only read at render time.
-                val photo = ScanEngine.decodeFile(file, ScanEngine.REFINE_SIDE)
-                if (photo == null) { file.delete(); return@withContext null }
+                val photo = ScanEngine.decodeFile(f, ScanEngine.REFINE_SIDE)
+                if (photo == null) { f.delete(); return@withContext null }
                 try {
-                    ScanIntake.page(ctx, file, photo, hint, idMode)
+                    ScanIntake.page(ctx, f, photo, if (files.size == 1) hint else null, idMode)
                 } catch (_: OutOfMemoryError) {
-                    ScanPage(original = file, quad = hint ?: Quad.FULL, filter = Prefs.defaultFilter(ctx), card = idMode)
+                    ScanPage(original = f, quad = hint ?: Quad.FULL, filter = Prefs.defaultFilter(ctx), card = idMode)
                 } finally {
                     photo.recycle()
                 }
-            }
+            } }
+            val page = pages.lastOrNull()
             capturing = false
             tracker.reset()
             if (page == null) {
@@ -223,7 +228,7 @@ private fun CameraContent(nav: Nav) {
                 toast(ctx, saved.exceptionOrNull()?.message?.let { "Capture failed: $it" } ?: "Capture failed, try again")
                 return@launch
             }
-            ScanSession.add(ctx, page)
+            pages.forEach { ScanSession.add(ctx, it) }
             ScanSession.selected.intValue = ScanSession.pages.lastIndex
             when {
                 idMode -> if (ScanSession.pages.size % IdCardLayout.PER_SHEET == 0) goReview() else blurryPage = page.takeIf { it.blurry }
@@ -368,9 +373,10 @@ private fun CameraContent(nav: Nav) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (ScanSession.pages.isEmpty()) {
-                    WizChip("Document", !idMode, { ScanSession.idCard.value = false })
-                    WizChip("ID card", idMode, { ScanSession.idCard.value = true })
-                    WizChip("QR scan", false, { nav.replace(Screen.Qr) })
+                    WizChip(stringResource(R.string.mode_document), !idMode && !bookMode, { ScanSession.idCard.value = false; bookMode = false })
+                    WizChip(stringResource(R.string.mode_book), bookMode, { ScanSession.idCard.value = false; bookMode = true })
+                    WizChip(stringResource(R.string.mode_id), idMode, { ScanSession.idCard.value = true; bookMode = false })
+                    WizChip(stringResource(R.string.mode_qr), false, { nav.replace(Screen.Qr) })
                 } else {
                     val side = ScanSession.pages.size % IdCardLayout.PER_SHEET
                     Text(

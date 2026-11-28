@@ -266,6 +266,10 @@ object Prefs {
     fun ocrLangsAsked(ctx: Context) = sp(ctx).getBoolean("ocr_langs_asked", false)
     fun setOcrLangsAsked(ctx: Context) = sp(ctx).edit().putBoolean("ocr_langs_asked", true).apply()
 
+    /** First-run welcome shown (existing installs skip it: they have a library or earlier prefs). */
+    fun onboarded(ctx: Context): Boolean = sp(ctx).getBoolean("onboarded", false) || sp(ctx).contains("seen_v") || sp(ctx).contains("filter") && sp(ctx).all.size > 2
+    fun setOnboarded(ctx: Context) = sp(ctx).edit().putBoolean("onboarded", true).apply()
+
     fun lastPage(ctx: Context, key: String) = sp(ctx).getInt("lp_" + key.hashCode(), 0)
     fun setLastPage(ctx: Context, key: String, page: Int) = sp(ctx).edit().putInt("lp_" + key.hashCode(), page).apply()
 }

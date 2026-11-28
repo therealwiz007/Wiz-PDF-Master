@@ -154,6 +154,8 @@ fun HomeScreen(nav: Nav) {
     var batchRename by remember { mutableStateOf(false) }
     androidx.activity.compose.BackHandler(enabled = picked.isNotEmpty()) { picked = emptySet() }
     LaunchedEffect(Unit) { SmartScanner.warmUp(ctx) }
+    // Shortcut, Quick Settings tile or widget asked for something (N10).
+    val launchAction = LaunchActions.pending
 
     // Paige: the posted event (scan saved, export done ...) while fresh, else the settled idle mood.
     val hour = remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) }
@@ -193,6 +195,14 @@ fun HomeScreen(nav: Nav) {
             importImages(ctx, uris) { done -> importing = done to uris.size }
             importing = null
             if (ScanSession.pages.isNotEmpty()) nav.push(Screen.Review) else toast(ctx, "Couldn't read those images")
+        }
+    }
+
+    LaunchedEffect(launchAction) {
+        when (launchAction) {
+            LaunchActions.SCAN -> { LaunchActions.pending = null; starter.scan() }
+            LaunchActions.SIGN -> { LaunchActions.pending = null; openPdfToSign.launch(arrayOf("application/pdf")) }
+            LaunchActions.OPEN -> { LaunchActions.pending = null; openPdf.launch(arrayOf("application/pdf")) }
         }
     }
 

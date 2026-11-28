@@ -2,6 +2,9 @@ package com.wizlabs.pdfmaster
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
 import android.content.Context
 import android.content.Intent
@@ -127,6 +130,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleIntent(intent: Intent?) {
+        if (LaunchActions.from(intent)) { nav.popTo(Screen.Home); return }
         HomeShortcuts.refFrom(intent)?.let { ref -> openFromShortcut(ref); return }
         val uri: Uri = when (intent?.action) {
             Intent.ACTION_VIEW -> intent.data
@@ -175,6 +179,12 @@ fun AppRoot(nav: Nav) {
     LaunchedEffect(nav.current) { kotlinx.coroutines.delay(650); if (!peek.dragging) peek.reset() }
     // Tell the ads gate where we are, so slots know if they may appear (plan 3.4).
     LaunchedEffect(nav.current) { com.wizlabs.ads.WizAds.onScreen(AdsSetup.nameOf(nav.current)) }
+    val ctxOb = androidx.compose.ui.platform.LocalContext.current
+    var showOnboarding by remember { mutableStateOf(!Prefs.onboarded(ctxOb)) }
+    if (showOnboarding) {
+        OnboardingScreen { Prefs.setOnboarded(ctxOb); showOnboarding = false }
+        return
+    }
     CompositionLocalProvider(LocalBackPeek provides peek) {
     WizBackHandler(nav.current.toString(), enabled = nav.stack.size > 1) { nav.pop() }
     // Surface sets the default text/icon colour for every screen (otherwise plain Text is black).
