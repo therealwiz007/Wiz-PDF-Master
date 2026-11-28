@@ -2,6 +2,7 @@
 
 package com.wizlabs.pdfmaster
 
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -37,6 +38,7 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.LibraryAdd
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.OpenInNew
@@ -128,12 +130,14 @@ class SignSession(val src: PdfSource) {
     var warnCert by mutableStateOf(false)
     var blocked by mutableStateOf<String?>(null)
     var motion = true
+    /** Fill & Sign marks that can be edited again (text, date), by placement id. */
+    val fill = mutableMapOf<Long, com.wizlabs.pdfmaster.edit.FillMeta>()
     private var nextId = 1L
 
     fun enter() { active = true; if (placements.isEmpty()) sheet = true }
 
     fun exit() {
-        active = false; placements.clear(); selected = null; sheet = false; studio = false
+        active = false; placements.clear(); fill.clear(); selected = null; sheet = false; studio = false
         images.clear()
     }
 
@@ -144,13 +148,15 @@ class SignSession(val src: PdfSource) {
     }
 
     /** Drop a signature at ([u], [v]) of [page], sized to fit nicely. */
-    fun add(scope: CoroutineScope, sig: SavedSignature, page: Int, u: Float, v: Float, ink: Int = sig.ink, like: Placement? = null) {
+    fun add(scope: CoroutineScope, sig: SavedSignature, page: Int, u: Float, v: Float, ink: Int = sig.ink, like: Placement? = null, widthPts: Float? = null) {
         val (pw, ph) = src.sizes.getOrElse(page) { 1 to 1 }
         val p = Placement(nextId++, sig.id, page, sig.aspect, ink)
         var w = like?.w ?: .38f
         // Keep the height within 20 % of the page.
         val maxW = .2f * ph / pw.coerceAtLeast(1) * sig.aspect
         if (like == null) w = w.coerceAtMost(maxW).coerceAtLeast(.08f)
+        // Fill & Sign marks have a real size in points: width = points / page width.
+        if (widthPts != null) w = (widthPts / pw.coerceAtLeast(1)).coerceIn(.02f, 1.5f)
         p.w = w; p.cx = u.coerceIn(0f, 1f); p.cy = v.coerceIn(0f, 1f); p.rot = like?.rot ?: 0f
         placements += p
         selected = p
@@ -159,6 +165,7 @@ class SignSession(val src: PdfSource) {
 
     fun remove(scope: CoroutineScope, p: Placement) {
         if (selected === p) selected = null
+        fill.remove(p.id)
         scope.launch {
             if (motion) p.pop.animateTo(0f, tween(120))
             placements.remove(p)
@@ -378,7 +385,7 @@ fun SignTopBar(session: SignSession, visiblePage: Int, onClose: () -> Unit, onDo
 }
 
 @Composable
-fun SignBottomBar(session: SignSession, onAdd: () -> Unit, onDuplicate: () -> Unit) {
+fun SignBottomBar(session: SignSession, onAdd: () -> Unit, onDuplicate: () -> Unit, onFill: (com.wizlabs.pdfmaster.edit.FillKind) -> Unit = {}, onEdit: () -> Unit = {}) {
     val ctx = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val sel = session.selected
@@ -391,14 +398,17 @@ fun SignBottomBar(session: SignSession, onAdd: () -> Unit, onDuplicate: () -> Un
                 })
                 Spacer(Modifier.height(10.dp))
             } else {
-                Text("Tap a signature to move, resize or recolour it", style = MaterialTheme.typography.bodySmall, color = WizMuted)
+                Text(stringResource(R.string.fill_hint), style = MaterialTheme.typography.bodySmall, color = WizMuted)
                 Spacer(Modifier.height(10.dp))
             }
+            com.wizlabs.pdfmaster.edit.FillToolbar(onFill, onSignature = onAdd)
+            Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ToolButton(Icons.Outlined.Add, "Add", WizYellow, enabled = true, onClick = onAdd, modifier = Modifier.weight(1f))
-                ToolButton(Icons.Outlined.ContentCopy, "Copy", WizText, enabled = sel != null, onClick = onDuplicate, modifier = Modifier.weight(1f))
+                if (sel != null && session.fill[sel.id]?.kind.let { it == com.wizlabs.pdfmaster.edit.FillKind.TEXT || it == com.wizlabs.pdfmaster.edit.FillKind.DATE })
+                    ToolButton(Icons.Outlined.Edit, stringResource(R.string.fill_edit), WizYellow, enabled = true, onClick = onEdit, modifier = Modifier.weight(1f))
+                ToolButton(Icons.Outlined.ContentCopy, stringResource(R.string.copy), WizText, enabled = sel != null, onClick = onDuplicate, modifier = Modifier.weight(1f))
                 ToolButton(
-                    Icons.Outlined.LibraryAdd, "All pages", WizText,
+                    Icons.Outlined.LibraryAdd, stringResource(R.string.fill_all_pages), WizText,
                     enabled = sel != null && session.src.pageCount > 1,
                     onClick = {
                         sel?.let {
@@ -408,7 +418,7 @@ fun SignBottomBar(session: SignSession, onAdd: () -> Unit, onDuplicate: () -> Un
                     },
                     modifier = Modifier.weight(1f)
                 )
-                ToolButton(Icons.Outlined.Delete, "Delete", WizBad, enabled = sel != null, onClick = { sel?.let { session.remove(scope, it) } }, modifier = Modifier.weight(1f))
+                ToolButton(Icons.Outlined.Delete, stringResource(R.string.delete), WizBad, enabled = sel != null, onClick = { sel?.let { session.remove(scope, it) } }, modifier = Modifier.weight(1f))
             }
         }
     }

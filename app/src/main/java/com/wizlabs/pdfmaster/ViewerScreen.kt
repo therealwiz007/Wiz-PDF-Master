@@ -155,8 +155,8 @@ private val InvertMatrix = ColorMatrix(
 )
 
 @Composable
-fun ViewerScreen(nav: Nav, ref: PdfRef, startSigning: Boolean = false) {
-    PdfGate(nav, ref) { src -> ViewerContent(nav, src, startSigning) }
+fun ViewerScreen(nav: Nav, ref: PdfRef, startSigning: Boolean = false, startFill: Boolean = false) {
+    PdfGate(nav, ref) { src -> ViewerContent(nav, src, startSigning, startFill) }
 }
 
 /**
@@ -246,7 +246,7 @@ internal fun PasswordPrompt(title: String, wrong: Boolean, onCancel: () -> Unit,
 }
 
 @Composable
-private fun ViewerContent(nav: Nav, src: PdfSource, startSigning: Boolean = false) {
+private fun ViewerContent(nav: Nav, src: PdfSource, startSigning: Boolean = false, startFill: Boolean = false) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
@@ -263,6 +263,8 @@ private fun ViewerContent(nav: Nav, src: PdfSource, startSigning: Boolean = fals
     var hits by remember { mutableStateOf<List<Hit>>(emptyList()) }
     var hitIndex by remember { mutableIntStateOf(0) }
     var indexing by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var showExport by remember { mutableStateOf(false) }
+    var showRead by remember { mutableStateOf(false) }
     var showGrid by remember { mutableStateOf(false) }
     var showGoTo by remember { mutableStateOf(false) }
     var showInfo by remember { mutableStateOf(false) }
@@ -277,7 +279,7 @@ private fun ViewerContent(nav: Nav, src: PdfSource, startSigning: Boolean = fals
         if (last > 0) listState.scrollToItem(last)
     }
     DisposableEffect(src) { onDispose { Prefs.setLastPage(ctx, src.ref.key, visiblePage) } }
-    LaunchedEffect(src) { if (startSigning) sign.enter() }
+    LaunchedEffect(src) { if (startSigning) sign.enter() else if (startFill) sign.active = true }
 
     /** Page, x and y (0..1) at the middle of the screen: where a new signature is dropped. */
     fun viewportCenter(): Triple<Int, Float, Float> {
@@ -299,6 +301,56 @@ private fun ViewerContent(nav: Nav, src: PdfSource, startSigning: Boolean = fals
             sign.ensureImage(ctx, sig.id)
             val (page, u, v) = viewportCenter()
             sign.add(scope, sig, page, u, v)
+        }
+    }
+
+    // ---- Fill & Sign marks (N3/N4): text, date, tick, cross, initials, saved details
+    var showText by remember { mutableStateOf(false) }
+    var showDetails by remember { mutableStateOf(false) }
+    var showDate by remember { mutableStateOf(false) }
+    var editTarget by remember { mutableStateOf<Placement?>(null) }
+    fun placeMark(bmp: android.graphics.Bitmap, meta: com.wizlabs.pdfmaster.edit.FillMeta, ink: Int, widthPts: Float = bmp.width / com.wizlabs.pdfmaster.edit.FillAssets.SCALE, replace: Placement? = null) {
+        scope.launch {
+            val sig = com.wizlabs.pdfmaster.edit.FillAssets.store(ctx, bmp, ink)
+            sign.ensureImage(ctx, sig.id)
+            if (replace != null) {
+                val (cx, cy, rot, page) = listOf(replace.cx, replace.cy, replace.rot, replace.page.toFloat())
+                sign.placements.remove(replace); sign.fill.remove(replace.id); if (sign.selected === replace) sign.selected = null
+                sign.add(scope, sig, page.toInt(), cx, cy, ink, widthPts = widthPts)
+                sign.selected?.rot = rot
+            } else {
+                val (page, u, v) = viewportCenter()
+                sign.add(scope, sig, page, u, v, ink, widthPts = widthPts)
+            }
+            sign.selected?.let { sign.fill[it.id] = meta }
+        }
+    }
+    fun onFill(kind: com.wizlabs.pdfmaster.edit.FillKind) {
+        if (!sign.active) sign.active = true
+        val black = SignatureEngine.BLACK
+        when (kind) {
+            com.wizlabs.pdfmaster.edit.FillKind.TEXT -> { editTarget = null; showText = true }
+            com.wizlabs.pdfmaster.edit.FillKind.DATE -> com.wizlabs.pdfmaster.edit.todayText().let { t ->
+                placeMark(com.wizlabs.pdfmaster.edit.FillAssets.text(t, 12f, false), com.wizlabs.pdfmaster.edit.FillMeta(com.wizlabs.pdfmaster.edit.FillKind.DATE, t, 12f), black)
+            }
+            com.wizlabs.pdfmaster.edit.FillKind.TICK -> placeMark(com.wizlabs.pdfmaster.edit.FillAssets.tick(), com.wizlabs.pdfmaster.edit.FillMeta(com.wizlabs.pdfmaster.edit.FillKind.TICK), black, 18f)
+            com.wizlabs.pdfmaster.edit.FillKind.CROSS -> placeMark(com.wizlabs.pdfmaster.edit.FillAssets.cross(), com.wizlabs.pdfmaster.edit.FillMeta(com.wizlabs.pdfmaster.edit.FillKind.CROSS), black, 18f)
+            com.wizlabs.pdfmaster.edit.FillKind.INITIALS -> {
+                val ini = com.wizlabs.pdfmaster.edit.FillText.initials(com.wizlabs.pdfmaster.edit.FillProfile.get(ctx, "name"))
+                if (ini.isEmpty()) { toast(ctx, ctx.getString(R.string.fill_need_name)); showDetails = true }
+                else placeMark(com.wizlabs.pdfmaster.edit.FillAssets.text(ini, 22f, true), com.wizlabs.pdfmaster.edit.FillMeta(com.wizlabs.pdfmaster.edit.FillKind.INITIALS, ini, 22f, true), black)
+            }
+            com.wizlabs.pdfmaster.edit.FillKind.DETAILS -> showDetails = true
+            com.wizlabs.pdfmaster.edit.FillKind.SIGNATURE -> sign.sheet = true
+        }
+    }
+    fun onEdit() {
+        val sel = sign.selected ?: return
+        editTarget = sel
+        when (sign.fill[sel.id]?.kind) {
+            com.wizlabs.pdfmaster.edit.FillKind.TEXT -> showText = true
+            com.wizlabs.pdfmaster.edit.FillKind.DATE -> showDate = true
+            else -> editTarget = null
         }
     }
 
@@ -506,6 +558,7 @@ private fun ViewerContent(nav: Nav, src: PdfSource, startSigning: Boolean = fals
         ) {
             SignBottomBar(
                 sign,
+                onFill = { onFill(it) }, onEdit = { onEdit() },
                 onAdd = { sign.sheet = true },
                 onDuplicate = {
                     val sel = sign.selected
@@ -521,25 +574,34 @@ private fun ViewerContent(nav: Nav, src: PdfSource, startSigning: Boolean = fals
         }
 
         AnimatedVisibility(
-            chrome && src.pageCount > 1 && !sign.active,
+            chrome && !sign.active,
             modifier = Modifier.align(Alignment.BottomCenter),
             enter = slideInVertically { it } + fadeIn(),
             exit = slideOutVertically { it } + fadeOut()
         ) {
             var dragValue by remember { mutableStateOf<Float?>(null) }
             Surface(color = WizBar.copy(alpha = .94f), modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "${((dragValue?.roundToInt() ?: visiblePage) + 1)} / ${src.pageCount}",
-                        style = MaterialTheme.typography.labelLarge, modifier = Modifier.width(72.dp)
-                    )
-                    Slider(
-                        value = dragValue ?: visiblePage.toFloat(),
-                        onValueChange = { v -> dragValue = v; scope.launch { listState.scrollToItem(v.roundToInt()) } },
-                        onValueChangeFinished = { dragValue = null },
-                        valueRange = 0f..(src.pageCount - 1).toFloat(),
-                        colors = SliderDefaults.colors(thumbColor = WizYellow, activeTrackColor = WizYellow, inactiveTrackColor = WizPanelHi),
-                        modifier = Modifier.weight(1f)
+                Column(Modifier.navigationBarsPadding()) {
+                    if (src.pageCount > 1) Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "${((dragValue?.roundToInt() ?: visiblePage) + 1)} / ${src.pageCount}",
+                            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"), modifier = Modifier.width(72.dp)
+                        )
+                        Slider(
+                            value = dragValue ?: visiblePage.toFloat(),
+                            onValueChange = { v -> dragValue = v; scope.launch { listState.scrollToItem(v.roundToInt()) } },
+                            onValueChangeFinished = { dragValue = null },
+                            valueRange = 0f..(src.pageCount - 1).toFloat(),
+                            colors = SliderDefaults.colors(thumbColor = WizYellow, activeTrackColor = WizYellow, inactiveTrackColor = WizPanelHi),
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    ViewerToolbar(
+                        onFill = { chrome = true; sign.active = true },
+                        onAddText = { sign.active = true; onFill(com.wizlabs.pdfmaster.edit.FillKind.TEXT) },
+                        onAnnotate = { nav.push(Screen.Annotate(src.ref, src.password, visiblePage)) },
+                        onRead = { showRead = true },
+                        onExport = { showExport = true }
                     )
                 }
             }
@@ -565,6 +627,29 @@ private fun ViewerContent(nav: Nav, src: PdfSource, startSigning: Boolean = fals
     }
     if (showInfo) InfoDialog(src) { showInfo = false }
     textSheet?.let { st -> TextSheet(src, st.page) { textSheet = null } }
+
+    if (showExport) ExportSheet(src,
+        onSharePdf = { when (val r = src.ref) { is PdfRef.Local -> Library.doc(r.docId)?.let { sharePdf(ctx, shareUriFor(ctx, it), it.name) }; is PdfRef.External -> sharePdf(ctx, r.uri, r.title) } },
+        onJpg = { nav.push(Screen.ToJpg(src.ref, src.password)) }, onDismiss = { showExport = false })
+    if (showRead) ReadAloudSheet(src, visiblePage) { showRead = false }
+
+    // ---- Fill & Sign dialogs
+    if (showText) com.wizlabs.pdfmaster.edit.TextFillDialog(
+        initial = editTarget?.let { sign.fill[it.id] }, initialInk = editTarget?.ink ?: SignatureEngine.BLACK,
+        onDismiss = { showText = false; editTarget = null }
+    ) { meta, ink ->
+        showText = false
+        placeMark(com.wizlabs.pdfmaster.edit.FillAssets.text(meta.text, meta.sizePt, meta.bold), meta, ink, replace = editTarget); editTarget = null
+    }
+    if (showDate) com.wizlabs.pdfmaster.edit.DateFillDialog(onDismiss = { showDate = false; editTarget = null }) { t ->
+        showDate = false
+        placeMark(com.wizlabs.pdfmaster.edit.FillAssets.text(t, 12f, false), com.wizlabs.pdfmaster.edit.FillMeta(com.wizlabs.pdfmaster.edit.FillKind.DATE, t, 12f), editTarget?.ink ?: SignatureEngine.BLACK, replace = editTarget); editTarget = null
+    }
+    if (showDetails) com.wizlabs.pdfmaster.edit.DetailsSheet(onDismiss = { showDetails = false }) { s ->
+        showDetails = false
+        if (!sign.active) sign.active = true
+        placeMark(com.wizlabs.pdfmaster.edit.FillAssets.text(s, 12f, false), com.wizlabs.pdfmaster.edit.FillMeta(com.wizlabs.pdfmaster.edit.FillKind.TEXT, s, 12f), SignatureEngine.BLACK)
+    }
 
     // ---- Signing
     if (sign.sheet) SignatureSheet(

@@ -1,5 +1,6 @@
 package com.wizlabs.pdfmaster
 
+import androidx.compose.ui.res.stringResource
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -259,14 +260,14 @@ fun ReviewScreen(nav: Nav) {
     if (showSave) SaveDialog(
         idCard = idCard,
         onDismiss = { showSave = false },
-        onSave = { name, ocr, size ->
+        onSave = { name, ocr, size, autoName ->
             showSave = false
             if (!idCard) { Prefs.setOcrDefault(ctx, ocr); Prefs.setPageSize(ctx, size) }
             progress = PdfBuilder.Progress(0, pages.size, "Preparing")
             saveJob = scope.launch {
                 val snapshot = pages.toList()
                 val result = runCatching {
-                    PdfBuilder.build(ctx, snapshot, name, ocr && !idCard, size, idCard = idCard) { p -> scope.launch { progress = p } }
+                    PdfBuilder.build(ctx, snapshot, name, ocr && !idCard, size, idCard = idCard, autoName = autoName && ocr && !idCard) { p -> scope.launch { progress = p } }
                 }
                 progress = null
                 result.onSuccess { doc ->
@@ -331,9 +332,12 @@ private fun Tool(icon: ImageVector, label: String, enabled: Boolean = true, tint
 }
 
 @Composable
-private fun SaveDialog(idCard: Boolean, onDismiss: () -> Unit, onSave: (String, Boolean, PageSize) -> Unit) {
+private fun SaveDialog(idCard: Boolean, onDismiss: () -> Unit, onSave: (String, Boolean, PageSize, Boolean) -> Unit) {
     val ctx = LocalContext.current
-    var name by remember { mutableStateOf(if (idCard) PdfBuilder.defaultName().replaceFirst("Scan", "ID card") else PdfBuilder.defaultName()) }
+    val scanWord = stringResource(R.string.name_scan)
+    val suggested = remember { if (idCard) PdfBuilder.defaultName().replaceFirst("Scan", "ID card") else "$scanWord · ${PdfBuilder.dateLabel()}" }
+    var name by remember { mutableStateOf(suggested) }
+    val untouched = name == suggested
     var ocr by remember { mutableStateOf(Prefs.ocrDefault(ctx)) }
     var size by remember { mutableStateOf(Prefs.pageSize(ctx)) }
     AlertDialog(
@@ -341,7 +345,8 @@ private fun SaveDialog(idCard: Boolean, onDismiss: () -> Unit, onSave: (String, 
         title = { Text("Save as PDF") },
         text = {
             Column {
-                OutlinedTextField(name, { name = it }, label = { Text("File name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.file_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    supportingText = { if (!idCard && ocr) Text(stringResource(R.string.smart_name_hint)) })
                 Spacer(Modifier.height(16.dp))
                 if (idCard) Text(
                     "Both sides go on one A4 page at the card's real size (85.6 × 54 mm), ready to print.",
@@ -364,7 +369,7 @@ private fun SaveDialog(idCard: Boolean, onDismiss: () -> Unit, onSave: (String, 
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(name.trim().ifBlank { PdfBuilder.defaultName() }, ocr, size) }) {
+            TextButton(onClick = { onSave(name.trim().ifBlank { PdfBuilder.defaultName() }, ocr, size, untouched) }) {
                 Text("Save", color = WizYellow, fontWeight = FontWeight.Bold)
             }
         },

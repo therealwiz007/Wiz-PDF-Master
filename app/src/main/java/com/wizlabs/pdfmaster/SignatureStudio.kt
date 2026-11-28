@@ -184,7 +184,8 @@ private fun Swatch(color: Int, label: String, selected: Boolean, custom: Boolean
 fun SignatureSheet(session: SignSession, onPick: (SavedSignature) -> Unit, onNew: (Uri) -> Unit, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     LaunchedEffect(Unit) { SignatureStore.ensureLoaded(ctx) }
-    val sigs by SignatureStore.items.collectAsState()
+    val allSigs by SignatureStore.items.collectAsState()
+    val sigs = remember(allSigs) { allSigs.filter { !it.name.startsWith(com.wizlabs.pdfmaster.edit.FillAssets.HIDDEN) } }
     var deleting by remember { mutableStateOf<SavedSignature?>(null) }
     var menuFor by remember { mutableStateOf<String?>(null) }
 

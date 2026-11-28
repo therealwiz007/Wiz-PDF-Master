@@ -171,6 +171,9 @@ fun HomeScreen(nav: Nav) {
     val openPdf = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) openExternal(ctx, nav, uri)
     }
+    val openPdfToFill = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) openExternal(ctx, nav, uri, fill = true)
+    }
     val openPdfToSign = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) openExternal(ctx, nav, uri, sign = true)
     }
@@ -260,7 +263,7 @@ fun HomeScreen(nav: Nav) {
                 QuickActionRow(
                     Modifier.rise(intro, 2),
                     onSign = { openPdfToSign.launch(arrayOf("application/pdf")) },
-                    onFill = { openPdfToSign.launch(arrayOf("application/pdf")) },
+                    onFill = { openPdfToFill.launch(arrayOf("application/pdf")) },
                     onOpen = { openPdf.launch(arrayOf("application/pdf")) },
                     onTools = { nav.push(Screen.Tools) }
                 )

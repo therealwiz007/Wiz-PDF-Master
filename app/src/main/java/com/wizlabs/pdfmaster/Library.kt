@@ -30,6 +30,7 @@ class App : Application() {
         com.wizlabs.ads.WizAds.install(this, AdsSetup.config())   // cheap: no SDK, no network
         Library.load(this)
         ScanSession.init(this)
+        appScope.launch(Dispatchers.IO) { com.wizlabs.pdfmaster.edit.FillAssets.sweep(this@App) }   // drop old Fill & Sign helper images
     }
 
     companion object {
