@@ -62,9 +62,9 @@ fun Paige(
         if (!running) {                       // still frame of the current emotion
             pose.snap(expression, glasses, lockProp); clock.longValue = SystemClock.uptimeMillis()
         } else {
-            while (true) {                    // ~15 fps; sleepy is slower (it is calm)
+            while (true) {                    // ~12 fps; sleepy is slower (it is calm)
                 clock.longValue = SystemClock.uptimeMillis()
-                delay(if (expr == Expression.SLEEPY) 100L else 66L)
+                delay(if (expr == Expression.SLEEPY) 125L else 80L)
             }
         }
     }
