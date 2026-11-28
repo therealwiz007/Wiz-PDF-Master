@@ -1,5 +1,6 @@
 package com.wizlabs.pdfmaster
 
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Column
@@ -253,18 +254,18 @@ fun SaveChoiceDialog(title: String, body: String, canReplace: Boolean, onDismiss
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = { Column { Text(body, color = WizMuted) } },
-        confirmButton = { TextButton(onClick = { onSave(false) }) { Text("Save a copy", color = WizYellow, fontWeight = FontWeight.Bold) } },
+        confirmButton = { TextButton(onClick = { onSave(false) }) { Text(stringResource(R.string.x_save_a_copy), color = WizYellow, fontWeight = FontWeight.Bold) } },
         dismissButton = {
-            if (canReplace) TextButton(onClick = { sure = true }) { Text("Replace original", color = WizMuted) }
-            else TextButton(onClick = onDismiss) { Text("Cancel", color = WizMuted) }
+            if (canReplace) TextButton(onClick = { sure = true }) { Text(stringResource(R.string.x_replace_original), color = WizMuted) }
+            else TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = WizMuted) }
         },
         containerColor = WizPanel
     ) else AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Replace the original?") },
-        text = { Text("The current version is overwritten and can't be brought back.", color = WizMuted) },
-        confirmButton = { TextButton(onClick = { onSave(true) }) { Text("Replace", color = WizBad) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = WizMuted) } },
+        title = { Text(stringResource(R.string.x_replace_the_original)) },
+        text = { Text(stringResource(R.string.x_the_current_version_is), color = WizMuted) },
+        confirmButton = { TextButton(onClick = { onSave(true) }) { Text(stringResource(R.string.x_replace), color = WizBad) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = WizMuted) } },
         containerColor = WizPanel
     )
 }

@@ -1,5 +1,6 @@
 package com.wizlabs.pdfmaster
 
+import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -145,7 +146,7 @@ fun QrScreen(nav: Nav) {
             GlassIconButton(Icons.Outlined.Close, "Close", onClick = { nav.pop() })
             Spacer(Modifier.weight(1f))
             Surface(shape = RoundedCornerShape(50), color = WizGlass, contentColor = Color.White) {
-                Text("Point at a QR code or barcode", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp))
+                Text(stringResource(R.string.x_point_at_a_qr), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp))
             }
             Spacer(Modifier.weight(1f))
             GlassIconButton(if (torch) Icons.Outlined.FlashlightOn else Icons.Outlined.FlashlightOff, "Torch", onClick = { torch = !torch }, active = torch)
@@ -190,7 +191,7 @@ fun QrScreen(nav: Nav) {
                     Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         androidx.compose.material3.Icon(Icons.Outlined.PhotoLibrary, null, Modifier.size(18.dp))
                         Spacer(Modifier.size(8.dp))
-                        Text("Scan QR from image", style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(R.string.x_scan_qr_from_image), style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
@@ -259,33 +260,33 @@ private fun ResultCard(h: QrHit, onAgain: () -> Unit) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 // The main action for this kind of code. Links open in the browser, never inside this app.
                 when (c) {
-                    is QrContent.Url -> WizChip("Open link", true, { start(ctx, Intent(Intent.ACTION_VIEW, Uri.parse(c.url))) })
+                    is QrContent.Url -> WizChip(stringResource(R.string.x_open_link), true, { start(ctx, Intent(Intent.ACTION_VIEW, Uri.parse(c.url))) })
                     is QrContent.Wifi -> {
-                        if (c.password.isNotEmpty()) WizChip("Copy password", true, { copyToClipboard(ctx, c.password) })
-                        WizChip("Wi-Fi settings", false, { start(ctx, Intent(Settings.ACTION_WIFI_SETTINGS)) })
+                        if (c.password.isNotEmpty()) WizChip(stringResource(R.string.x_copy_password), true, { copyToClipboard(ctx, c.password) })
+                        WizChip(stringResource(R.string.x_wi_fi_settings), false, { start(ctx, Intent(Settings.ACTION_WIFI_SETTINGS)) })
                     }
-                    is QrContent.Contact -> WizChip("Add contact", true, {
+                    is QrContent.Contact -> WizChip(stringResource(R.string.x_add_contact), true, {
                         start(ctx, Intent(ContactsContract.Intents.Insert.ACTION).setType(ContactsContract.RawContacts.CONTENT_TYPE)
                             .putExtra(ContactsContract.Intents.Insert.NAME, c.name)
                             .putExtra(ContactsContract.Intents.Insert.PHONE, c.phones.firstOrNull())
                             .putExtra(ContactsContract.Intents.Insert.EMAIL, c.emails.firstOrNull())
                             .putExtra(ContactsContract.Intents.Insert.COMPANY, c.org))
                     })
-                    is QrContent.Email -> WizChip("Write e-mail", true, {
+                    is QrContent.Email -> WizChip(stringResource(R.string.x_write_e_mail), true, {
                         start(ctx, Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + Uri.encode(c.to)))
                             .putExtra(Intent.EXTRA_SUBJECT, c.subject).putExtra(Intent.EXTRA_TEXT, c.body))
                     })
-                    is QrContent.Phone -> WizChip("Call", true, { start(ctx, Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(c.number)))) })
-                    is QrContent.Sms -> WizChip("Write message", true, {
+                    is QrContent.Phone -> WizChip(stringResource(R.string.x_call), true, { start(ctx, Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(c.number)))) })
+                    is QrContent.Sms -> WizChip(stringResource(R.string.x_write_message), true, {
                         start(ctx, Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + Uri.encode(c.number))).putExtra("sms_body", c.body))
                     })
-                    is QrContent.Geo -> WizChip("Open map", true, { start(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("geo:${c.lat},${c.lon}?q=${c.lat},${c.lon}"))) })
+                    is QrContent.Geo -> WizChip(stringResource(R.string.x_open_map), true, { start(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("geo:${c.lat},${c.lon}?q=${c.lat},${c.lon}"))) })
                     is QrContent.Text -> {}
                 }
-                WizChip("Copy", false, { copyToClipboard(ctx, plain) })
-                WizChip("Share", false, { shareText(ctx, plain) })
+                WizChip(stringResource(R.string.copy), false, { copyToClipboard(ctx, plain) })
+                WizChip(stringResource(R.string.share), false, { shareText(ctx, plain) })
             }
-            TextButton(onClick = onAgain, modifier = Modifier.align(Alignment.End)) { Text("Scan another", color = WizYellow, fontWeight = FontWeight.Bold) }
+            TextButton(onClick = onAgain, modifier = Modifier.align(Alignment.End)) { Text(stringResource(R.string.x_scan_another), color = WizYellow, fontWeight = FontWeight.Bold) }
         }
     }
 }

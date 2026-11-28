@@ -1,5 +1,6 @@
 package com.wizlabs.pdfmaster
 
+import androidx.compose.ui.res.stringResource
 import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -114,8 +115,8 @@ private fun StampContent(nav: Nav, src: PdfSource, startNumbers: Boolean) {
         ToolTopBar(if (numbers) "Page numbers" else "Watermark", PdfOps.baseName(src.ref), onBack = { nav.pop() })
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 18.dp, vertical = 8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                WizChip("Watermark", !numbers, { numbers = false })
-                WizChip("Page numbers", numbers, { numbers = true })
+                WizChip(stringResource(R.string.x_watermark), !numbers, { numbers = false })
+                WizChip(stringResource(R.string.x_page_numbers), numbers, { numbers = true })
             }
             Spacer(Modifier.height(12.dp))
 
@@ -166,14 +167,14 @@ private fun StampContent(nav: Nav, src: PdfSource, startNumbers: Boolean) {
                 SectionHeader("Mark")
                 Panel {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        WizChip("Text", picture == null, { picture?.recycle(); picture = null })
+                        WizChip(stringResource(R.string.fill_text), picture == null, { picture?.recycle(); picture = null })
                         WizChip(if (picture == null) "Picture…" else "Picture", picture != null, {
                             pickPicture.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                         })
                     }
                     if (picture == null) {
                         Spacer(Modifier.height(10.dp))
-                        OutlinedTextField(text, { text = it.take(60) }, label = { Text("Watermark text") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(text, { text = it.take(60) }, label = { Text(stringResource(R.string.x_watermark_text)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                         Spacer(Modifier.height(10.dp))
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             MarkColors.forEach { (name, c) -> WizChip(name, color == c, { color = c }) }
@@ -183,14 +184,14 @@ private fun StampContent(nav: Nav, src: PdfSource, startNumbers: Boolean) {
                 SectionHeader("Look")
                 Panel {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        WizChip("Small", size == 0.45f, { size = 0.45f })
-                        WizChip("Medium", size == 0.7f, { size = 0.7f })
-                        WizChip("Large", size == 0.9f, { size = 0.9f })
+                        WizChip(stringResource(R.string.x_small), size == 0.45f, { size = 0.45f })
+                        WizChip(stringResource(R.string.x_medium), size == 0.7f, { size = 0.7f })
+                        WizChip(stringResource(R.string.x_large), size == 0.9f, { size = 0.9f })
                     }
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        WizChip("Diagonal 45°", diagonal, { diagonal = true })
-                        WizChip("Straight", !diagonal, { diagonal = false })
+                        WizChip(stringResource(R.string.x_diagonal_45), diagonal, { diagonal = true })
+                        WizChip(stringResource(R.string.x_straight), !diagonal, { diagonal = false })
                     }
                     Spacer(Modifier.height(10.dp))
                     Text("Opacity ${(opacity * 100).toInt()}%", style = MaterialTheme.typography.titleSmall)
@@ -214,12 +215,12 @@ private fun StampContent(nav: Nav, src: PdfSource, startNumbers: Boolean) {
                     Spacer(Modifier.height(10.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
-                            startText, { v -> startText = v.filter { it.isDigit() }.take(5) }, label = { Text("Start at") }, singleLine = true,
+                            startText, { v -> startText = v.filter { it.isDigit() }.take(5) }, label = { Text(stringResource(R.string.x_start_at)) }, singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.width(120.dp)
                         )
-                        WizChip("Small", fontSize == 9f, { fontSize = 9f })
-                        WizChip("Medium", fontSize == 11f, { fontSize = 11f })
-                        WizChip("Large", fontSize == 14f, { fontSize = 14f })
+                        WizChip(stringResource(R.string.x_small), fontSize == 9f, { fontSize = 9f })
+                        WizChip(stringResource(R.string.x_medium), fontSize == 11f, { fontSize = 11f })
+                        WizChip(stringResource(R.string.x_large), fontSize == 14f, { fontSize = 14f })
                     }
                 }
             }

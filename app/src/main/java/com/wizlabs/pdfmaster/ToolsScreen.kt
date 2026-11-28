@@ -1,5 +1,6 @@
 package com.wizlabs.pdfmaster
 
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -187,9 +188,9 @@ private fun PickDocDialog(onDismiss: () -> Unit, onPick: (PdfRef) -> Unit) {
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Choose a PDF") },
+        title = { Text(stringResource(R.string.x_choose_a_pdf)) },
         text = {
-            if (docs.isEmpty()) Text("No scans yet. Browse your phone for a PDF.", color = WizMuted)
+            if (docs.isEmpty()) Text(stringResource(R.string.x_no_scans_yet_browse), color = WizMuted)
             else LazyColumn(Modifier.heightIn(max = 360.dp)) {
                 items(docs, key = { it.id }) { d ->
                     Surface(onClick = { onPick(PdfRef.Local(d.id, d.name)) }, color = androidx.compose.ui.graphics.Color.Transparent, shape = RoundedCornerShape(10.dp)) {
@@ -201,8 +202,8 @@ private fun PickDocDialog(onDismiss: () -> Unit, onPick: (PdfRef) -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { browse.launch(arrayOf("application/pdf")) }) { Text("Browse phone", color = WizYellow) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = WizMuted) } },
+        confirmButton = { TextButton(onClick = { browse.launch(arrayOf("application/pdf")) }) { Text(stringResource(R.string.x_browse_phone), color = WizYellow) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = WizMuted) } },
         containerColor = WizPanel
     )
 }
@@ -257,8 +258,8 @@ fun MergeScreen(nav: Nav) {
             onBack = { nav.pop() }
         )
         Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            WizChip("Add from My scans", false, { pickLibrary = true })
-            WizChip("Add from phone", false, { browse.launch(arrayOf("application/pdf")) })
+            WizChip(stringResource(R.string.x_add_from_my_scans), false, { pickLibrary = true })
+            WizChip(stringResource(R.string.x_add_from_phone), false, { browse.launch(arrayOf("application/pdf")) })
         }
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)) {
             if (items.isEmpty()) item {
@@ -301,9 +302,9 @@ fun MergeScreen(nav: Nav) {
         val chosen = remember { mutableStateListOf<String>() }
         AlertDialog(
             onDismissRequest = { pickLibrary = false },
-            title = { Text("Add from My scans") },
+            title = { Text(stringResource(R.string.x_add_from_my_scans)) },
             text = {
-                if (docs.isEmpty()) Text("No scans yet.", color = WizMuted)
+                if (docs.isEmpty()) Text(stringResource(R.string.x_no_scans_yet), color = WizMuted)
                 else LazyColumn(Modifier.heightIn(max = 360.dp)) {
                     items(docs, key = { it.id }) { d ->
                         val on = d.id in chosen
@@ -327,9 +328,9 @@ fun MergeScreen(nav: Nav) {
                     val refs = chosen.mapNotNull { id -> Library.doc(id) }.map { PdfRef.Local(it.id, it.name) }
                     pickLibrary = false
                     scope.launch { queue += refs; drain() }
-                }) { Text("Add", color = WizYellow, fontWeight = FontWeight.Bold) }
+                }) { Text(stringResource(R.string.x_add), color = WizYellow, fontWeight = FontWeight.Bold) }
             },
-            dismissButton = { TextButton(onClick = { pickLibrary = false }) { Text("Cancel", color = WizMuted) } },
+            dismissButton = { TextButton(onClick = { pickLibrary = false }) { Text(stringResource(R.string.cancel), color = WizMuted) } },
             containerColor = WizPanel
         )
     }
@@ -345,8 +346,8 @@ fun MergeScreen(nav: Nav) {
         var name by remember { mutableStateOf(uniqueDocName(items.first().name, "merged", Library.docs.value.map { it.name }.toSet())) }
         AlertDialog(
             onDismissRequest = { askName = false },
-            title = { Text("Merge PDFs") },
-            text = { OutlinedTextField(name, { name = it }, label = { Text("File name") }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
+            title = { Text(stringResource(R.string.x_merge_pdfs)) },
+            text = { OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.file_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
             confirmButton = {
                 TextButton(onClick = {
                     askName = false
@@ -368,9 +369,9 @@ fun MergeScreen(nav: Nav) {
                             busy = null
                         }
                     }
-                }) { Text("Merge", color = WizYellow, fontWeight = FontWeight.Bold) }
+                }) { Text(stringResource(R.string.x_merge), color = WizYellow, fontWeight = FontWeight.Bold) }
             },
-            dismissButton = { TextButton(onClick = { askName = false }) { Text("Cancel", color = WizMuted) } },
+            dismissButton = { TextButton(onClick = { askName = false }) { Text(stringResource(R.string.cancel), color = WizMuted) } },
             containerColor = WizPanel
         )
     }
@@ -442,7 +443,7 @@ private fun CompressContent(nav: Nav, src: PdfSource) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     CircularProgressIndicator(color = WizYellow)
                     Spacer(Modifier.height(12.dp))
-                    Text("Looking inside the PDF…", color = WizMuted)
+                    Text(stringResource(R.string.x_looking_inside_the_pdf), color = WizMuted)
                 }
             }
             else -> Column(
@@ -450,7 +451,7 @@ private fun CompressContent(nav: Nav, src: PdfSource) {
             ) {
                 Surface(shape = RoundedCornerShape(18.dp), color = WizPanel, border = BorderStroke(1.dp, WizLine), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
-                        Text("Now", style = MaterialTheme.typography.labelMedium, color = WizMuted)
+                        Text(stringResource(R.string.x_now), style = MaterialTheme.typography.labelMedium, color = WizMuted)
                         Text(humanSize(a.size.fileBytes), style = MaterialTheme.typography.headlineSmall)
                         Text(
                             "${a.pages} page${if (a.pages == 1) "" else "s"} · pictures ${humanSize(a.size.imageBytes)} · text and fonts ${humanSize(a.size.overhead)}",
@@ -471,18 +472,18 @@ private fun CompressContent(nav: Nav, src: PdfSource) {
                     PdfCompress.Preset.entries.reversed().forEach { p -> WizChip(p.label, preset == p, { preset = p }) }
                 }
                 Spacer(Modifier.height(8.dp))
-                WizChip("Exact size…", preset == null, { preset = null })
+                WizChip(stringResource(R.string.x_exact_size), preset == null, { preset = null })
                 if (preset == null) {
                     Spacer(Modifier.height(10.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
                             sizeText, { v -> sizeText = v.filter { it.isDigit() || it == '.' || it == ',' }.take(7) },
-                            label = { Text("Target size") }, singleLine = true,
+                            label = { Text(stringResource(R.string.x_target_size)) }, singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier.weight(1f)
                         )
-                        WizChip("KB", !inMb, { inMb = false })
-                        WizChip("MB", inMb, { inMb = true })
+                        WizChip(stringResource(R.string.x_kb), !inMb, { inMb = false })
+                        WizChip(stringResource(R.string.x_mb), inMb, { inMb = true })
                     }
                 }
 
@@ -491,10 +492,10 @@ private fun CompressContent(nav: Nav, src: PdfSource) {
                 Surface(shape = RoundedCornerShape(18.dp), color = WizPanel, border = BorderStroke(1.dp, WizLine), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         when {
-                            preset == null && target == null -> Text("Type the size you need, for example 500 KB.", color = WizMuted)
+                            preset == null && target == null -> Text(stringResource(R.string.x_type_the_size_you), color = WizMuted)
                             e == null -> Row(verticalAlignment = Alignment.CenterVertically) {
                                 CircularProgressIndicator(color = WizYellow, strokeWidth = 3.dp, modifier = Modifier.size(20.dp))
-                                Spacer(Modifier.width(10.dp)); Text("Measuring sample pages…", color = WizMuted)
+                                Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.x_measuring_sample_pages), color = WizMuted)
                             }
                             else -> {
                                 val total = minOf(e.totalBytes, a.size.fileBytes)
@@ -546,7 +547,7 @@ private fun CompressContent(nav: Nav, src: PdfSource) {
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(Icons.Outlined.Compress, null); Spacer(Modifier.width(8.dp))
-                    Text("Compress", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.compress), fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -569,7 +570,7 @@ private fun CompressContent(nav: Nav, src: PdfSource) {
             title = { Text(if (!gained) "Already compact" else if (o.met) "Compressed" else "Closest result") },
             text = {
                 Column {
-                    if (!gained) Text("This PDF can't be made smaller without losing its text.", color = WizMuted)
+                    if (!gained) Text(stringResource(R.string.x_this_pdf_can_t), color = WizMuted)
                     else {
                         Text("${humanSize(a.size.fileBytes)}  →  ${humanSize(o.bytes)}", style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(6.dp))

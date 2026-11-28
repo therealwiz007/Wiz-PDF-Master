@@ -367,7 +367,7 @@ fun SignTopBar(session: SignSession, visiblePage: Int, onClose: () -> Unit, onDo
         Row(Modifier.statusBarsPadding().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, "Stop signing") }
             Column(Modifier.weight(1f)) {
-                Text("Place signature", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.x_place_signature), style = MaterialTheme.typography.titleSmall)
                 val n = session.placements.size
                 Text(
                     "Page ${visiblePage + 1}/${session.src.pageCount} · ${if (n == 0) "none placed" else "$n placed"}",
@@ -379,7 +379,7 @@ fun SignTopBar(session: SignSession, visiblePage: Int, onClose: () -> Unit, onDo
                 enabled = session.placements.isNotEmpty() && session.busy == null,
                 colors = ButtonDefaults.buttonColors(containerColor = WizYellow, contentColor = WizInk, disabledContainerColor = WizPanelHi),
                 modifier = Modifier.padding(end = 8.dp).pressScale()
-            ) { Text("Done", fontWeight = FontWeight.SemiBold) }
+            ) { Text(stringResource(R.string.done), fontWeight = FontWeight.SemiBold) }
         }
     }
 }
@@ -450,7 +450,7 @@ fun SignBusyOverlay(progress: Pair<Int, Int>) {
     ) {
         Surface(shape = RoundedCornerShape(24.dp), color = WizPanel) {
             Column(Modifier.padding(24.dp).width(240.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Signing…", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.x_signing), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(6.dp))
                 Text(
                     if (progress.second == 0) "Preparing" else "Page ${progress.first} of ${progress.second}",
@@ -478,31 +478,31 @@ fun SignResultSheet(result: PdfStamper.Result, onOpen: () -> Unit, onShare: () -
                 modifier = Modifier.size(56.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value }
             )
             Spacer(Modifier.height(10.dp))
-            Text("Signed copy saved", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.x_signed_copy_saved), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(4.dp))
             Text(
                 "${result.doc.name} · ${result.doc.pages} page${if (result.doc.pages == 1) "" else "s"} · ${humanSize(result.doc.sizeBytes)}",
                 style = MaterialTheme.typography.bodySmall, color = WizMuted, maxLines = 2, overflow = TextOverflow.Ellipsis
             )
-            Text("The original is unchanged.", style = MaterialTheme.typography.bodySmall, color = WizMuted)
+            Text(stringResource(R.string.x_the_original_is_unchanged), style = MaterialTheme.typography.bodySmall, color = WizMuted)
             if (result.encrypted) Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.Lock, null, tint = WizYellow, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Protected with the same password.", style = MaterialTheme.typography.bodySmall, color = WizMuted)
+                Text(stringResource(R.string.x_protected_with_the_same), style = MaterialTheme.typography.bodySmall, color = WizMuted)
             }
             Spacer(Modifier.height(20.dp))
             Button(
                 onClick = onOpen,
                 colors = ButtonDefaults.buttonColors(containerColor = WizYellow, contentColor = WizInk),
                 modifier = Modifier.fillMaxWidth().height(50.dp).pressScale()
-            ) { Icon(Icons.Outlined.OpenInNew, null); Spacer(Modifier.width(8.dp)); Text("Open signed copy", fontWeight = FontWeight.SemiBold) }
+            ) { Icon(Icons.Outlined.OpenInNew, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.x_open_signed_copy), fontWeight = FontWeight.SemiBold) }
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(onClick = onShare, border = BorderStroke(1.dp, WizLine), modifier = Modifier.weight(1f).pressScale()) {
-                    Icon(Icons.Outlined.Share, null, tint = WizText); Spacer(Modifier.width(6.dp)); Text("Share", color = WizText)
+                    Icon(Icons.Outlined.Share, null, tint = WizText); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.share), color = WizText)
                 }
                 OutlinedButton(onClick = onSave, border = BorderStroke(1.dp, WizLine), modifier = Modifier.weight(1f).pressScale()) {
-                    Icon(Icons.Outlined.Save, null, tint = WizText); Spacer(Modifier.width(6.dp)); Text("Save to device", color = WizText, maxLines = 1)
+                    Icon(Icons.Outlined.Save, null, tint = WizText); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.save_to_device), color = WizText, maxLines = 1)
                 }
             }
         }
@@ -513,26 +513,26 @@ fun SignResultSheet(result: PdfStamper.Result, onOpen: () -> Unit, onShare: () -
 fun SignDialogs(session: SignSession, onDiscard: () -> Unit, onSignAnyway: () -> Unit) {
     if (session.confirmDiscard) AlertDialog(
         onDismissRequest = { session.confirmDiscard = false },
-        title = { Text("Discard signatures?") },
-        text = { Text("The signatures you placed on this document will be removed. Your saved signatures stay.", color = WizMuted) },
-        confirmButton = { TextButton(onClick = { session.confirmDiscard = false; onDiscard() }) { Text("Discard", color = WizBad) } },
-        dismissButton = { TextButton(onClick = { session.confirmDiscard = false }) { Text("Keep editing", color = WizMuted) } },
+        title = { Text(stringResource(R.string.x_discard_signatures)) },
+        text = { Text(stringResource(R.string.x_the_signatures_you_placed), color = WizMuted) },
+        confirmButton = { TextButton(onClick = { session.confirmDiscard = false; onDiscard() }) { Text(stringResource(R.string.discard), color = WizBad) } },
+        dismissButton = { TextButton(onClick = { session.confirmDiscard = false }) { Text(stringResource(R.string.x_keep_editing), color = WizMuted) } },
         containerColor = WizPanel
     )
     if (session.warnCert) AlertDialog(
         onDismissRequest = { session.warnCert = false },
-        title = { Text("Already digitally signed") },
+        title = { Text(stringResource(R.string.x_already_digitally_signed)) },
         text = { Text("This PDF has a digital (certificate) signature. Adding your signature makes a new copy, and that digital signature will no longer verify.", color = WizMuted) },
-        confirmButton = { TextButton(onClick = { session.warnCert = false; onSignAnyway() }) { Text("Sign anyway", color = WizYellow) } },
-        dismissButton = { TextButton(onClick = { session.warnCert = false }) { Text("Cancel", color = WizMuted) } },
+        confirmButton = { TextButton(onClick = { session.warnCert = false; onSignAnyway() }) { Text(stringResource(R.string.x_sign_anyway), color = WizYellow) } },
+        dismissButton = { TextButton(onClick = { session.warnCert = false }) { Text(stringResource(R.string.cancel), color = WizMuted) } },
         containerColor = WizPanel
     )
     session.blocked?.let { why ->
         AlertDialog(
             onDismissRequest = { session.blocked = null },
-            title = { Text("Can't sign this PDF") },
+            title = { Text(stringResource(R.string.x_can_t_sign_this)) },
             text = { Text(why, color = WizMuted) },
-            confirmButton = { TextButton(onClick = { session.blocked = null }) { Text("OK", color = WizYellow) } },
+            confirmButton = { TextButton(onClick = { session.blocked = null }) { Text(stringResource(R.string.x_ok), color = WizYellow) } },
             containerColor = WizPanel
         )
     }

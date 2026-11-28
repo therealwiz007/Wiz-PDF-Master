@@ -1,5 +1,6 @@
 package com.wizlabs.pdfmaster
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,29 +40,29 @@ fun BatchRenameDialog(docs: List<Doc>, others: Set<String>, onDismiss: () -> Uni
         title = { Text("Rename ${docs.size} scan${if (docs.size == 1) "" else "s"}") },
         text = {
             Column {
-                OutlinedTextField(pattern, { pattern = it.take(80) }, label = { Text("Name pattern") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(pattern, { pattern = it.take(80) }, label = { Text(stringResource(R.string.x_name_pattern)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    WizChip("Old name", false, { pattern += RenamePattern.NAME })
-                    WizChip("Date", false, { pattern += RenamePattern.DATE })
-                    WizChip("Number", false, { pattern += RenamePattern.N })
+                    WizChip(stringResource(R.string.x_old_name), false, { pattern += RenamePattern.NAME })
+                    WizChip(stringResource(R.string.fill_date), false, { pattern += RenamePattern.DATE })
+                    WizChip(stringResource(R.string.x_number), false, { pattern += RenamePattern.N })
                 }
                 Spacer(Modifier.height(12.dp))
-                Text("PREVIEW", style = MaterialTheme.typography.labelMedium, color = WizMuted)
+                Text(stringResource(R.string.x_preview), style = MaterialTheme.typography.labelMedium, color = WizMuted)
                 names.take(4).forEachIndexed { i, n ->
                     Text("${docs[i].name}  →  $n", style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (names.size > 4) Text("… and ${names.size - 4} more", style = MaterialTheme.typography.bodySmall, color = WizMuted)
                 Spacer(Modifier.height(6.dp))
-                Text("Names that are already taken get (2), (3) … added.", style = MaterialTheme.typography.bodySmall, color = WizMuted)
+                Text(stringResource(R.string.x_names_that_are_already), style = MaterialTheme.typography.bodySmall, color = WizMuted)
             }
         },
         confirmButton = {
             TextButton(onClick = { onApply(docs.indices.associate { docs[it].id to names[it] }) }, enabled = ok) {
-                Text("Rename", color = if (ok) WizYellow else WizMuted, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.rename), color = if (ok) WizYellow else WizMuted, fontWeight = FontWeight.Bold)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = WizMuted) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = WizMuted) } },
         containerColor = WizPanel
     )
 }

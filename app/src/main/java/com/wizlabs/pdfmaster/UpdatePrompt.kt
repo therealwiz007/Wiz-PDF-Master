@@ -110,7 +110,7 @@ fun UpdateCard(modifier: Modifier = Modifier, onVisible: (Boolean) -> Unit = {})
                 )
                 when (stage) {
                     UpdateStage.READY -> TextButton(onClick = { runCatching { manager.completeUpdate() } }) {
-                        Text("Restart", color = WizInk, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.x_restart), color = WizInk, fontWeight = FontWeight.Bold)
                     }
                     UpdateStage.AVAILABLE -> TextButton(onClick = {
                         val i = info ?: return@TextButton
@@ -118,7 +118,7 @@ fun UpdateCard(modifier: Modifier = Modifier, onVisible: (Boolean) -> Unit = {})
                             manager.startUpdateFlowForResult(i, launcher, AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build())
                         }.getOrDefault(false)
                         stage = if (started) UpdateStage.DOWNLOADING else UpdateStage.NONE
-                    }) { Text("Update", color = WizInk, fontWeight = FontWeight.Bold) }
+                    }) { Text(stringResource(R.string.x_update), color = WizInk, fontWeight = FontWeight.Bold) }
                     else -> {}
                 }
                 if (stage != UpdateStage.READY) IconButton(onClick = {
@@ -155,7 +155,7 @@ fun WhatsNewSheet() {
             Text(stringResource(R.string.whats_new_body), style = MaterialTheme.typography.bodyMedium, color = WizMuted)
             Spacer(Modifier.height(14.dp))
             TextButton(onClick = { versionName = null }, modifier = Modifier.align(Alignment.End)) {
-                Text("Got it", color = WizYellow, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.x_got_it), color = WizYellow, fontWeight = FontWeight.Bold)
             }
         }
     }

@@ -1,5 +1,6 @@
 package com.wizlabs.pdfmaster
 
+import androidx.compose.ui.res.stringResource
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
@@ -130,7 +131,7 @@ private fun AnnotateContent(nav: Nav, src: PdfSource, startPage: Int) {
         ) {
             IconButton(onClick = { if (marks.isEmpty()) nav.pop() else askLeave = true }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Back") }
             Column(Modifier.weight(1f)) {
-                Text("Annotate", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.tb_annotate), style = MaterialTheme.typography.titleMedium)
                 Text(
                     if (marks.isEmpty()) "Draw on the page" else "${marks.size} mark${if (marks.size == 1) "" else "s"}",
                     style = MaterialTheme.typography.bodySmall, color = WizMuted
@@ -139,7 +140,7 @@ private fun AnnotateContent(nav: Nav, src: PdfSource, startPage: Int) {
             IconButton(onClick = { back() }, enabled = undo.isNotEmpty()) { Icon(Icons.AutoMirrored.Outlined.Undo, "Undo") }
             IconButton(onClick = { forward() }, enabled = redo.isNotEmpty()) { Icon(Icons.AutoMirrored.Outlined.Redo, "Redo") }
             TextButton(onClick = { askSave = true }, enabled = marks.isNotEmpty() && !busy) {
-                Text("Save", color = if (marks.isNotEmpty()) WizYellow else WizMuted, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.save), color = if (marks.isNotEmpty()) WizYellow else WizMuted, fontWeight = FontWeight.Bold)
             }
         }
 
@@ -189,8 +190,8 @@ private fun AnnotateContent(nav: Nav, src: PdfSource, startPage: Int) {
                         )
                     }
                     Spacer(Modifier.width(6.dp))
-                    WizChip("Fine", penWidth == PenWidths[0], { penWidth = PenWidths[0] })
-                    WizChip("Bold", penWidth == PenWidths[1], { penWidth = PenWidths[1] })
+                    WizChip(stringResource(R.string.x_fine), penWidth == PenWidths[0], { penWidth = PenWidths[0] })
+                    WizChip(stringResource(R.string.fill_bold), penWidth == PenWidths[1], { penWidth = PenWidths[1] })
                 }
                 AnnotTool.HIGHLIGHT -> Hint("Drag across the text to highlight it")
                 AnnotTool.MARKER -> Hint("Draw freely with a see-through marker")
@@ -198,7 +199,7 @@ private fun AnnotateContent(nav: Nav, src: PdfSource, startPage: Int) {
                 AnnotTool.ERASER -> {
                     Hint("Tap a mark to remove it", Modifier.weight(1f))
                     TextButton(onClick = { marks.lastOrNull { it.page == page }?.let { erase(it) } }, enabled = marks.any { it.page == page }) {
-                        Text("Remove last", color = WizYellow)
+                        Text(stringResource(R.string.x_remove_last), color = WizYellow)
                     }
                 }
             }
@@ -209,14 +210,14 @@ private fun AnnotateContent(nav: Nav, src: PdfSource, startPage: Int) {
         var text by remember(at) { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { noteAt = null },
-            title = { Text("Note") },
-            text = { OutlinedTextField(text, { text = it.take(400) }, placeholder = { Text("Type your note") }, minLines = 3, modifier = Modifier.fillMaxWidth()) },
+            title = { Text(stringResource(R.string.x_note)) },
+            text = { OutlinedTextField(text, { text = it.take(400) }, placeholder = { Text(stringResource(R.string.x_type_your_note)) }, minLines = 3, modifier = Modifier.fillMaxWidth()) },
             confirmButton = {
                 TextButton(onClick = { if (text.isNotBlank()) add(Mark.Note(page, at.x, at.y, text.trim())); noteAt = null }) {
-                    Text("Add", color = WizYellow, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.x_add), color = WizYellow, fontWeight = FontWeight.Bold)
                 }
             },
-            dismissButton = { TextButton(onClick = { noteAt = null }) { Text("Cancel", color = WizMuted) } },
+            dismissButton = { TextButton(onClick = { noteAt = null }) { Text(stringResource(R.string.cancel), color = WizMuted) } },
             containerColor = WizPanel
         )
     }
@@ -239,10 +240,10 @@ private fun AnnotateContent(nav: Nav, src: PdfSource, startPage: Int) {
 
     if (askLeave) AlertDialog(
         onDismissRequest = { askLeave = false },
-        title = { Text("Discard your marks?") },
+        title = { Text(stringResource(R.string.x_discard_your_marks)) },
         text = { Text("${marks.size} mark${if (marks.size == 1) "" else "s"} will be lost.", color = WizMuted) },
-        confirmButton = { TextButton(onClick = { askLeave = false; nav.pop() }) { Text("Discard", color = WizBad) } },
-        dismissButton = { TextButton(onClick = { askLeave = false }) { Text("Keep editing", color = WizYellow) } },
+        confirmButton = { TextButton(onClick = { askLeave = false; nav.pop() }) { Text(stringResource(R.string.discard), color = WizBad) } },
+        dismissButton = { TextButton(onClick = { askLeave = false }) { Text(stringResource(R.string.x_keep_editing), color = WizYellow) } },
         containerColor = WizPanel
     )
 }

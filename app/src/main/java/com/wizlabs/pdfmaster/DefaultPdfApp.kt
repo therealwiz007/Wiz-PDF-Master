@@ -1,5 +1,6 @@
 package com.wizlabs.pdfmaster
 
+import androidx.compose.ui.res.stringResource
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -161,7 +162,7 @@ fun DefaultAppCard(modifier: Modifier = Modifier, hidden: Boolean, onVisible: (B
                 Icon(Icons.Outlined.PictureAsPdf, null, Modifier.size(20.dp), tint = WizYellow)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Open PDFs with Wiz PDF Master?", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.x_open_pdfs_with_wiz), style = MaterialTheme.typography.labelLarge)
                     Text(
                         when (val s = state) {
                             is DefaultPdfApp.State.Other -> "PDFs open in ${s.label}. In its App info, tap Open by default → Clear defaults."
@@ -170,7 +171,7 @@ fun DefaultAppCard(modifier: Modifier = Modifier, hidden: Boolean, onVisible: (B
                         style = MaterialTheme.typography.bodySmall, color = WizMuted
                     )
                 }
-                TextButton(onClick = ::notNow) { Text("Not now", color = WizMuted) }
+                TextButton(onClick = ::notNow) { Text(stringResource(R.string.x_not_now), color = WizMuted) }
                 TextButton(onClick = {
                     when (val s = state) {
                         is DefaultPdfApp.State.Other -> DefaultPdfApp.openAppInfo(ctx, s.pkg)

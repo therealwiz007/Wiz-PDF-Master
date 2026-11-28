@@ -116,7 +116,7 @@ fun SettingsScreen(nav: Nav) {
             }
             SectionHeader("Scanning")
             Card(Modifier.rise(intro, 1)) {
-                Text("Default look", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.x_default_look), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ScanFilter.entries.forEach { f -> WizChip(f.label, filter == f, { filter = f; Prefs.setDefaultFilter(ctx, f) }) }
@@ -130,7 +130,7 @@ fun SettingsScreen(nav: Nav) {
             Card(Modifier.rise(intro, 2)) {
                 ToggleRow("Make text searchable", "Run OCR on every new scan so you can search and copy text", ocr) { ocr = it; Prefs.setOcrDefault(ctx, it) }
                 Spacer(Modifier.height(14.dp))
-                Text("Page size", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.x_page_size), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PageSize.entries.forEach { p -> WizChip(p.label, page == p, { page = p; Prefs.setPageSize(ctx, p) }) }
@@ -151,7 +151,7 @@ fun SettingsScreen(nav: Nav) {
             }
             SectionHeader("Privacy")
             Card(Modifier.rise(intro, 4)) {
-                Text("Your documents stay on this phone", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.x_your_documents_stay_on), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     "Scanning, text recognition and PDF creation all run on your device; nothing you scan, sign or open is uploaded. " +
@@ -162,7 +162,7 @@ fun SettingsScreen(nav: Nav) {
                 Spacer(Modifier.height(10.dp))
                 Surface(onClick = { privacy = true }, color = WizPanelHi, contentColor = WizText, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().pressScale(0.98f)) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Privacy policy", modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.x_privacy_policy), modifier = Modifier.weight(1f))
                         Icon(Icons.Outlined.ChevronRight, null, tint = WizMuted)
                     }
                 }
@@ -186,7 +186,7 @@ fun SettingsScreen(nav: Nav) {
             Column(Modifier.statusBarsPadding().navigationBarsPadding()) {
                 Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { privacy = false }) { Icon(Icons.Outlined.Close, "Close") }
-                    Text("Privacy policy", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.x_privacy_policy), style = MaterialTheme.typography.titleMedium)
                 }
                 AndroidView(
                     factory = { c ->

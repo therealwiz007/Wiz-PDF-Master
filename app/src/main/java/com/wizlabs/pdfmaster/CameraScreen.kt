@@ -109,7 +109,7 @@ fun CameraScreen(nav: Nav) {
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Camera access needed", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.x_camera_access_needed), style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(8.dp))
             Text(
                 "Wiz PDF Master uses the camera only to scan documents. Photos never leave your phone.",
@@ -119,9 +119,9 @@ fun CameraScreen(nav: Nav) {
             Button(
                 onClick = { ask.launch(Manifest.permission.CAMERA) },
                 colors = ButtonDefaults.buttonColors(containerColor = WizYellow, contentColor = WizInk)
-            ) { Text("Allow camera") }
+            ) { Text(stringResource(R.string.x_allow_camera)) }
             Spacer(Modifier.height(8.dp))
-            androidx.compose.material3.TextButton(onClick = { nav.pop() }) { Text("Not now", color = WizMuted) }
+            androidx.compose.material3.TextButton(onClick = { nav.pop() }) { Text(stringResource(R.string.x_not_now), color = WizMuted) }
         }
         return
     }
@@ -305,7 +305,7 @@ private fun CameraContent(nav: Nav) {
                     if (ScanSession.pages.isEmpty()) nav.pop() else goReview()
                 })
                 Spacer(Modifier.weight(1f))
-                WizChip("Auto", auto, { auto = !auto; Prefs.setAutoCapture(ctx, auto) })
+                WizChip(stringResource(R.string.x_auto), auto, { auto = !auto; Prefs.setAutoCapture(ctx, auto) })
                 Spacer(Modifier.size(8.dp))
                 if (!idMode) {
                     WizChip(if (batch) "Batch" else "Single", batch, { batch = !batch })
@@ -358,8 +358,8 @@ private fun CameraContent(nav: Nav) {
                             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp)
                         ) {
                             Row(Modifier.padding(horizontal = 14.dp, vertical = 7.dp)) {
-                                Text("Looks blurry — ", style = MaterialTheme.typography.labelLarge)
-                                Text("Retake?", style = MaterialTheme.typography.labelLarge, color = WizYellow)
+                                Text(stringResource(R.string.x_looks_blurry), style = MaterialTheme.typography.labelLarge)
+                                Text(stringResource(R.string.x_retake), style = MaterialTheme.typography.labelLarge, color = WizYellow)
                             }
                         }
                     }

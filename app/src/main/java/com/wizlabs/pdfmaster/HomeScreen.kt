@@ -470,7 +470,7 @@ fun HomeScreen(nav: Nav) {
         AlertDialog(
             onDismissRequest = {},
             confirmButton = {},
-            title = { Text("Importing photos") },
+            title = { Text(stringResource(R.string.x_importing_photos)) },
             text = {
                 Column {
                     Text("Finding page edges… $done of $total", color = WizMuted)
@@ -505,7 +505,7 @@ fun HomeScreen(nav: Nav) {
         AlertDialog(
             onDismissRequest = { deleteDoc = null },
             title = { Text("Delete “${d.name}”?") },
-            text = { Text("This removes the PDF from PDF Master. Copies you shared or saved elsewhere are not affected.", color = WizMuted) },
+            text = { Text(stringResource(R.string.x_this_removes_the_pdf), color = WizMuted) },
             confirmButton = {
                 TextButton(onClick = { Library.delete(ctx, d.id); deleteDoc = null }) { Text(stringResource(R.string.delete), color = WizBad) }
             },

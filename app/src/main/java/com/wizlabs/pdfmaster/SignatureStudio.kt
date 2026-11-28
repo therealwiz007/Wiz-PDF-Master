@@ -2,6 +2,7 @@
 
 package com.wizlabs.pdfmaster
 
+import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -131,7 +132,7 @@ fun InkSwatches(ink: Int, onPick: (Int) -> Unit) {
     var hue by remember { mutableFloatStateOf(if (isPreset) 140f else hueOf(ink)) }
     Column {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("INK", style = MaterialTheme.typography.labelMedium, color = WizMuted, modifier = Modifier.width(34.dp))
+            Text(stringResource(R.string.x_ink), style = MaterialTheme.typography.labelMedium, color = WizMuted, modifier = Modifier.width(34.dp))
             Presets.forEach { (c, name) ->
                 Swatch(c, name, selected = ink == c && !custom) { tick(); custom = false; onPick(c) }
             }
@@ -231,7 +232,7 @@ fun SignatureSheet(session: SignSession, onPick: (SavedSignature) -> Unit, onNew
                                     .combinedClickable(onClick = { onPick(sig) }, onLongClick = { menuFor = sig.id })
                             )
                             DropdownMenu(menuFor == sig.id, { menuFor = null }, containerColor = WizPanelHi) {
-                                MenuItem("Delete", Icons.Outlined.Delete) { menuFor = null; deleting = sig }
+                                MenuItem(stringResource(R.string.delete), Icons.Outlined.Delete) { menuFor = null; deleting = sig }
                             }
                         }
                     }
@@ -247,16 +248,16 @@ fun SignatureSheet(session: SignSession, onPick: (SavedSignature) -> Unit, onNew
     deleting?.let { sig ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            title = { Text("Delete signature?") },
-            text = { Text("It will be removed from this phone. Documents you already signed keep it.", color = WizMuted) },
+            title = { Text(stringResource(R.string.x_delete_signature)) },
+            text = { Text(stringResource(R.string.x_it_will_be_removed), color = WizMuted) },
             confirmButton = {
                 TextButton(onClick = {
                     deleting = null
                     session.removeSignature(sig.id)
                     SignatureStore.delete(ctx, sig.id)
-                }) { Text("Delete", color = WizBad) }
+                }) { Text(stringResource(R.string.delete), color = WizBad) }
             },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancel", color = WizMuted) } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.cancel), color = WizMuted) } },
             containerColor = WizPanel
         )
     }
@@ -330,7 +331,7 @@ fun SignatureStudio(uri: Uri, onClose: () -> Unit, onSaved: (SavedSignature) -> 
     ) {
         Row(Modifier.padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { if (!saving) onClose() }) { Icon(Icons.Outlined.Close, "Cancel") }
-            Text("New signature", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.x_new_signature), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             Button(
                 onClick = { save() },
                 enabled = preview != null && !noInk && !saving,
@@ -338,7 +339,7 @@ fun SignatureStudio(uri: Uri, onClose: () -> Unit, onSaved: (SavedSignature) -> 
                 modifier = Modifier.padding(end = 8.dp).pressScale()
             ) {
                 if (saving) CircularProgressIndicator(color = WizInk, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
-                else Text("Save", fontWeight = FontWeight.SemiBold)
+                else Text(stringResource(R.string.save), fontWeight = FontWeight.SemiBold)
             }
         }
 
@@ -349,7 +350,7 @@ fun SignatureStudio(uri: Uri, onClose: () -> Unit, onSaved: (SavedSignature) -> 
         ) {
             val ph = photo
             when {
-                failed -> Text("Couldn't read that image.", color = WizMuted)
+                failed -> Text(stringResource(R.string.x_couldn_t_read_that), color = WizMuted)
                 ph == null -> CircularProgressIndicator(color = WizYellow)
                 else -> Box(Modifier.padding(18.dp).aspectRatio(ph.width / ph.height.toFloat().coerceAtLeast(1f)).clipToBounds()) {
                     Image(ph, null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
@@ -387,19 +388,19 @@ fun SignatureStudio(uri: Uri, onClose: () -> Unit, onSaved: (SavedSignature) -> 
                         waitForUpOrCancellation(); comparing = false
                     }
                 }
-            ) { Text("Hold to compare", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) }
+            ) { Text(stringResource(R.string.x_hold_to_compare), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) }
             Spacer(Modifier.height(14.dp))
             InkSwatches(ink) { ink = it }
             Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("CLEAN", style = MaterialTheme.typography.labelMedium, color = WizMuted, modifier = Modifier.width(44.dp))
-                Text("Less ink", style = MaterialTheme.typography.bodySmall, color = WizMuted)
+                Text(stringResource(R.string.x_clean), style = MaterialTheme.typography.labelMedium, color = WizMuted, modifier = Modifier.width(44.dp))
+                Text(stringResource(R.string.x_less_ink), style = MaterialTheme.typography.bodySmall, color = WizMuted)
                 Slider(
                     value = sensitivity, onValueChange = { sensitivity = it }, enabled = cutter != null,
                     colors = SliderDefaults.colors(thumbColor = WizYellow, activeTrackColor = WizYellow, inactiveTrackColor = WizPanelHi),
                     modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
                 )
-                Text("More ink", style = MaterialTheme.typography.bodySmall, color = WizMuted)
+                Text(stringResource(R.string.x_more_ink), style = MaterialTheme.typography.bodySmall, color = WizMuted)
             }
             Text(
                 "Faint pen? Slide right. Shadows or lines showing? Slide left.",

@@ -2,6 +2,7 @@
 
 package com.wizlabs.pdfmaster
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.FormatListNumbered
@@ -209,7 +210,7 @@ fun PdfGate(nav: Nav, ref: PdfRef, initialPassword: String? = null, content: @Co
             Button(onClick = {
                 if (ref is PdfRef.External) Library.removeRecent(ref.uri.toString())
                 nav.pop()
-            }, colors = ButtonDefaults.buttonColors(containerColor = WizYellow, contentColor = WizInk)) { Text("Go back") }
+            }, colors = ButtonDefaults.buttonColors(containerColor = WizYellow, contentColor = WizInk)) { Text(stringResource(R.string.x_go_back)) }
         }
         else -> Box(Modifier.fillMaxSize().background(WizBg), contentAlignment = Alignment.Center) {
             CircularProgressIndicator(color = WizYellow)
@@ -224,14 +225,14 @@ internal fun PasswordPrompt(title: String, wrong: Boolean, onCancel: () -> Unit,
     AlertDialog(
         onDismissRequest = onCancel,
         icon = { Icon(Icons.Outlined.Lock, null, tint = WizYellow) },
-        title = { Text("Password needed") },
+        title = { Text(stringResource(R.string.x_password_needed)) },
         text = {
             Column {
                 Text("“$title” is protected. The password is only used on this phone to unlock the file.", color = WizMuted)
                 Spacer(Modifier.height(12.dp))
                 OutlinedTextField(
-                    pw, { pw = it }, singleLine = true, label = { Text("Password") },
-                    isError = wrong, supportingText = { if (wrong) Text("Wrong password, try again") },
+                    pw, { pw = it }, singleLine = true, label = { Text(stringResource(R.string.x_password)) },
+                    isError = wrong, supportingText = { if (wrong) Text(stringResource(R.string.x_wrong_password_try_again)) },
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { if (pw.isNotEmpty()) onSubmit(pw) }),
@@ -239,8 +240,8 @@ internal fun PasswordPrompt(title: String, wrong: Boolean, onCancel: () -> Unit,
                 )
             }
         },
-        confirmButton = { TextButton(onClick = { if (pw.isNotEmpty()) onSubmit(pw) }) { Text("Unlock", color = WizYellow) } },
-        dismissButton = { TextButton(onClick = onCancel) { Text("Cancel", color = WizMuted) } },
+        confirmButton = { TextButton(onClick = { if (pw.isNotEmpty()) onSubmit(pw) }) { Text(stringResource(R.string.x_unlock), color = WizYellow) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel), color = WizMuted) } },
         containerColor = WizPanel
     )
 }
@@ -470,39 +471,39 @@ private fun ViewerContent(nav: Nav, src: PdfSource, startSigning: Boolean = fals
                                 MenuItem(if (night) "Day reading" else "Night reading", if (night) Icons.Outlined.LightMode else Icons.Outlined.DarkMode) {
                                     menu = false; nightPref = !nightPref; Prefs.setNightReading(ctx, nightPref)
                                 }
-                                MenuItem("Extract text (this page)", Icons.Outlined.TextSnippet) {
+                                MenuItem(stringResource(R.string.x_extract_text_this_page), Icons.Outlined.TextSnippet) {
                                     menu = false
                                     textSheet = TextSheetState(visiblePage)
                                 }
-                                MenuItem("Go to page", Icons.Outlined.ShortText) { menu = false; showGoTo = true }
-                                MenuItem("Annotate", Icons.Outlined.Edit) {
+                                MenuItem(stringResource(R.string.x_go_to_page), Icons.Outlined.ShortText) { menu = false; showGoTo = true }
+                                MenuItem(stringResource(R.string.tb_annotate), Icons.Outlined.Edit) {
                                     menu = false; nav.push(Screen.Annotate(src.ref, src.password, visiblePage))
                                 }
-                                MenuItem("Watermark", Icons.Outlined.WaterDrop) {
+                                MenuItem(stringResource(R.string.x_watermark), Icons.Outlined.WaterDrop) {
                                     menu = false; nav.push(Screen.Stamp(src.ref, src.password))
                                 }
-                                MenuItem("Page numbers", Icons.Outlined.FormatListNumbered) {
+                                MenuItem(stringResource(R.string.x_page_numbers), Icons.Outlined.FormatListNumbered) {
                                     menu = false; nav.push(Screen.Stamp(src.ref, src.password, numbers = true))
                                 }
-                                MenuItem("Fill form", Icons.Outlined.EditNote) {
+                                MenuItem(stringResource(R.string.qa_fill), Icons.Outlined.EditNote) {
                                     menu = false; nav.push(Screen.Form(src.ref, src.password))
                                 }
-                                MenuItem("Edit pages", Icons.Outlined.GridView) {
+                                MenuItem(stringResource(R.string.edit_pages), Icons.Outlined.GridView) {
                                     menu = false; nav.push(Screen.Pages(src.ref, src.password))
                                 }
-                                MenuItem("Split", Icons.AutoMirrored.Outlined.CallSplit) {
+                                MenuItem(stringResource(R.string.x_split), Icons.AutoMirrored.Outlined.CallSplit) {
                                     menu = false; nav.push(Screen.Pages(src.ref, src.password, split = true))
                                 }
-                                MenuItem("Compress", Icons.Outlined.Compress) {
+                                MenuItem(stringResource(R.string.compress), Icons.Outlined.Compress) {
                                     menu = false; nav.push(Screen.Compress(src.ref, src.password))
                                 }
-                                MenuItem("Save pages as JPG", Icons.Outlined.Image) {
+                                MenuItem(stringResource(R.string.exp_jpg), Icons.Outlined.Image) {
                                     menu = false; nav.push(Screen.ToJpg(src.ref, src.password))
                                 }
                                 MenuItem(if (src.password != null) "Remove password" else "Add password", Icons.Outlined.Lock) {
                                     menu = false; nav.push(Screen.Protect(src.ref, src.password))
                                 }
-                                MenuItem("Share this page as image", Icons.Outlined.Image) {
+                                MenuItem(stringResource(R.string.x_share_this_page_as), Icons.Outlined.Image) {
                                     menu = false
                                     val page = visiblePage
                                     scope.launch {
@@ -510,14 +511,14 @@ private fun ViewerContent(nav: Nav, src: PdfSource, startSigning: Boolean = fals
                                         if (uri != null) shareImages(ctx, listOf(uri), src.ref.title) else toast(ctx, "Couldn't make a picture of this page")
                                     }
                                 }
-                                MenuItem("Share", Icons.Outlined.Share) {
+                                MenuItem(stringResource(R.string.share), Icons.Outlined.Share) {
                                     menu = false
                                     when (val r = src.ref) {
                                         is PdfRef.Local -> Library.doc(r.docId)?.let { sharePdf(ctx, shareUriFor(ctx, it), it.name) }
                                         is PdfRef.External -> sharePdf(ctx, r.uri, r.title)
                                     }
                                 }
-                                MenuItem("Add to home screen", Icons.Outlined.AddToHomeScreen) {
+                                MenuItem(stringResource(R.string.add_home), Icons.Outlined.AddToHomeScreen) {
                                     menu = false
                                     scope.launch {
                                         val firstPage = src.renderFresh(0, 300)
@@ -528,7 +529,7 @@ private fun ViewerContent(nav: Nav, src: PdfSource, startSigning: Boolean = fals
                                         if (!HomeShortcuts.pin(ctx, ref, firstPage)) toast(ctx, "Your home screen app doesn't support shortcuts")
                                     }
                                 }
-                                MenuItem("Document info", Icons.Outlined.Info) { menu = false; showInfo = true }
+                                MenuItem(stringResource(R.string.x_document_info), Icons.Outlined.Info) { menu = false; showInfo = true }
                             }
                         }
                     } else SearchBar(
@@ -995,7 +996,7 @@ private fun PageView(
 @Composable
 private fun PageGridSheet(src: PdfSource, current: Int, onDismiss: () -> Unit, onPick: (Int) -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = WizPanel) {
-        Text("Pages", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 20.dp))
+        Text(stringResource(R.string.x_pages), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 20.dp))
         Spacer(Modifier.height(10.dp))
         LazyVerticalGrid(
             columns = GridCells.Adaptive(104.dp),
@@ -1030,7 +1031,7 @@ private fun GoToPageDialog(count: Int, onDismiss: () -> Unit, onGo: (Int) -> Uni
     val valid = n != null && n in 1..count
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Go to page") },
+        title = { Text(stringResource(R.string.x_go_to_page)) },
         text = {
             OutlinedTextField(
                 text, { text = it.filter(Char::isDigit).take(6) },
@@ -1039,8 +1040,8 @@ private fun GoToPageDialog(count: Int, onDismiss: () -> Unit, onGo: (Int) -> Uni
                 keyboardActions = KeyboardActions(onGo = { if (valid) onGo(n!! - 1) })
             )
         },
-        confirmButton = { TextButton(onClick = { if (valid) onGo(n!! - 1) }, enabled = valid) { Text("Go", color = if (valid) WizYellow else WizMuted) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = WizMuted) } },
+        confirmButton = { TextButton(onClick = { if (valid) onGo(n!! - 1) }, enabled = valid) { Text(stringResource(R.string.x_go), color = if (valid) WizYellow else WizMuted) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = WizMuted) } },
         containerColor = WizPanel
     )
 }
@@ -1055,7 +1056,7 @@ private fun InfoDialog(src: PdfSource, onDismiss: () -> Unit) {
     val (pw, ph) = src.sizes.firstOrNull() ?: (0 to 0)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Document info") },
+        title = { Text(stringResource(R.string.x_document_info)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 InfoRow("Name", src.ref.title)
@@ -1065,7 +1066,7 @@ private fun InfoDialog(src: PdfSource, onDismiss: () -> Unit) {
                 InfoRow("Stored", if (src.ref is PdfRef.Local) "Inside Wiz PDF Master" else "On your phone (opened)")
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("OK", color = WizYellow) } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.x_ok), color = WizYellow) } },
         containerColor = WizPanel
     )
 }
@@ -1107,13 +1108,13 @@ private fun TextSheet(src: PdfSource, page: Int, onDismiss: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             val t = text
             when {
-                failed -> Text("Couldn't read text from this page.", color = WizMuted)
+                failed -> Text(stringResource(R.string.x_couldn_t_read_text), color = WizMuted)
                 t == null -> Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(color = WizYellow, modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(12.dp))
                     Text(if (viaOcr) "Recognising text…" else "Reading…", color = WizMuted)
                 }
-                t.isBlank() -> Text("No text found on this page.", color = WizMuted)
+                t.isBlank() -> Text(stringResource(R.string.x_no_text_found_on), color = WizMuted)
                 else -> {
                     Surface(shape = RoundedCornerShape(14.dp), color = WizBg, modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
                         SelectionContainer {
@@ -1126,9 +1127,9 @@ private fun TextSheet(src: PdfSource, page: Int, onDismiss: () -> Unit) {
                             onClick = { copyToClipboard(ctx, t); toast(ctx, "Text copied") },
                             colors = ButtonDefaults.buttonColors(containerColor = WizYellow, contentColor = WizInk),
                             modifier = Modifier.weight(1f)
-                        ) { Icon(Icons.Outlined.ContentCopy, null); Spacer(Modifier.width(6.dp)); Text("Copy all") }
+                        ) { Icon(Icons.Outlined.ContentCopy, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.x_copy_all)) }
                         OutlinedButton(onClick = { shareText(ctx, t) }, modifier = Modifier.weight(1f)) {
-                            Icon(Icons.Outlined.Share, null, tint = WizText); Spacer(Modifier.width(6.dp)); Text("Share", color = WizText)
+                            Icon(Icons.Outlined.Share, null, tint = WizText); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.share), color = WizText)
                         }
                     }
                 }
