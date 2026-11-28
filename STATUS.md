@@ -32,8 +32,11 @@ Branch `redesign/wiz-pdf-master-v2.0.0` (from `main` @ `27f9290`). Implementatio
 18. Debug-only hooks (guarded by `FLAG_DEBUGGABLE`): `--es wiz_seed <folder>` imports pictures from `files/seed/<folder>` through the scan pipeline; `--ez wiz_sheet true` shows the emotion sheet. Used for store art and QA; inert in release.
 19. Demo data for screenshots: documents are real scans of generated "photos" (HTML scenes rendered by Chrome in `store-assets/qa/scenes/`), imported through the real pipeline (edge detection, flatten, B&W, OCR, PDF writer). The form is a PDF made with plain Python.
 
-## Results
-See `SONNET_TO_HAIKU.md` for the final, measured numbers (builds, tests, performance, checklists).
+## Results (measured 2026-11-28)
+- Unit tests 182 / 0 failed (baseline 119). Release APK 32.56 MB, AAB 37.17 MB, 16 KB alignment OK, no ad SDK, edge-to-edge grep 0.
+- Cold start (release, emulator through ARM translation) median 228 ms; idle CPU target NOT verified (emulator 7 %+, see SONNET_TO_HAIKU.md).
+- Contrast (RubyTokensTest): ink/bg, muted/bg, onPrimary/primary >= 4.5 and ruby/bg >= 3 in light and dark.
+- Full checklists, evidence paths and measured numbers: `SONNET_TO_HAIKU.md`.
 
 ## NOT DONE / NOT TESTED
 See `SONNET_TO_HAIKU.md` ("Known issues / blockers").
