@@ -1,5 +1,9 @@
 package com.wizlabs.pdfmaster
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.outlined.TextSnippet
+import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.ui.res.stringResource
 import android.content.Context
 import android.content.Intent
@@ -123,37 +127,44 @@ fun ToolsScreen(nav: Nav) {
     }
 
     Column(Modifier.fillMaxSize().background(WizBg)) {
-        ToolTopBar("PDF tools", "Everything happens on this phone", onBack = { nav.pop() })
+        ToolTopBar(stringResource(R.string.tools_title), stringResource(R.string.tools_sub), onBack = { nav.pop() })
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 18.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            SlimTile(Icons.Outlined.GridView, "Organise pages", "Reorder, rotate, delete or extract pages",
-                onClick = { pickFor = { Screen.Pages(it) } })
-            SlimTile(Icons.AutoMirrored.Outlined.MergeType, "Merge PDFs", "Join several PDFs into one",
-                onClick = { nav.push(Screen.Merge) })
-            SlimTile(Icons.AutoMirrored.Outlined.CallSplit, "Split PDF", "By page ranges or every few pages",
-                onClick = { pickFor = { Screen.Pages(it, split = true) } })
-            SlimTile(Icons.Outlined.Compress, "Compress PDF", "Shrink to a size you choose",
-                onClick = { pickFor = { Screen.Compress(it) } })
-            SlimTile(Icons.Outlined.PhotoLibrary, "Images to PDF", "Pick photos, arrange them, save",
-                onClick = { starter.fresh { pickImages.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } })
-            SlimTile(Icons.Outlined.Image, "PDF to JPG", "Save pages as pictures, or share them",
-                onClick = { pickFor = { Screen.ToJpg(it) } })
-            SlimTile(Icons.Outlined.Lock, "Password", "Lock a PDF, or remove its password",
-                onClick = { pickFor = { Screen.Protect(it) } })
-            SlimTile(Icons.Outlined.Badge, "Scan ID card", "Front and back on one page, real size",
-                onClick = { starter.scan(idCard = true) })
-            SlimTile(Icons.Outlined.Edit, "Annotate", "Highlight, draw and add notes",
-                onClick = { pickFor = { Screen.Annotate(it) } })
-            SlimTile(Icons.Outlined.WaterDrop, "Watermark", "Text or a picture across every page",
-                onClick = { pickFor = { Screen.Stamp(it) } })
-            SlimTile(Icons.Outlined.FormatListNumbered, "Page numbers", "Position, format and start number",
-                onClick = { pickFor = { Screen.Stamp(it, numbers = true) } })
-            SlimTile(Icons.Outlined.EditNote, "Fill a form", "Type into PDF form fields",
-                onClick = { pickFor = { Screen.Form(it) } })
-            SlimTile(Icons.Outlined.QrCodeScanner, "Scan QR or barcode", "Links, Wi-Fi, contacts and more",
-                onClick = { nav.push(Screen.Qr) })
+            ToolSection(stringResource(R.string.tools_convert)) {
+                ToolGrid(listOf(
+                    ToolDef(Icons.Outlined.PhotoLibrary, R.string.tool_img2pdf, R.string.tool_img2pdf_hint) { starter.fresh { pickImages.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } },
+                    ToolDef(Icons.Outlined.Image, R.string.tool_pdf2jpg, R.string.tool_pdf2jpg_hint) { pickFor = { Screen.ToJpg(it) } },
+                    ToolDef(Icons.Outlined.TextSnippet, R.string.tool_export_text, R.string.tool_export_text_hint) { pickFor = { Screen.Viewer(it, export = true) } },
+                ))
+            }
+            ToolSection(stringResource(R.string.tools_edit)) {
+                ToolGrid(listOf(
+                    ToolDef(Icons.AutoMirrored.Outlined.MergeType, R.string.tool_merge, R.string.tool_merge_hint) { nav.push(Screen.Merge) },
+                    ToolDef(Icons.AutoMirrored.Outlined.CallSplit, R.string.tool_split, R.string.tool_split_hint) { pickFor = { Screen.Pages(it, split = true) } },
+                    ToolDef(Icons.Outlined.GridView, R.string.tool_organise, R.string.tool_organise_hint) { pickFor = { Screen.Pages(it) } },
+                    ToolDef(Icons.Outlined.Compress, R.string.tool_compress, R.string.tool_compress_hint) { pickFor = { Screen.Compress(it) } },
+                    ToolDef(Icons.Outlined.WaterDrop, R.string.tool_watermark, R.string.tool_watermark_hint) { pickFor = { Screen.Stamp(it) } },
+                    ToolDef(Icons.Outlined.FormatListNumbered, R.string.tool_numbers, R.string.tool_numbers_hint) { pickFor = { Screen.Stamp(it, numbers = true) } },
+                    ToolDef(Icons.Outlined.Lock, R.string.tool_password, R.string.tool_password_hint) { pickFor = { Screen.Protect(it) } },
+                    ToolDef(Icons.Outlined.Edit, R.string.tb_annotate, R.string.tool_annotate_hint) { pickFor = { Screen.Annotate(it) } },
+                ))
+            }
+            ToolSection(stringResource(R.string.tools_scan)) {
+                ToolGrid(listOf(
+                    ToolDef(Icons.Outlined.Badge, R.string.tool_id, R.string.tool_id_hint) { starter.scan(idCard = true) },
+                    ToolDef(Icons.AutoMirrored.Outlined.MenuBook, R.string.mode_book, R.string.tool_book_hint) { ScanSession.bookStart.value = true; starter.scan() },
+                    ToolDef(Icons.Outlined.QrCodeScanner, R.string.tool_qr, R.string.tool_qr_hint) { nav.push(Screen.Qr) },
+                ))
+            }
+            ToolSection(stringResource(R.string.tools_sign)) {
+                ToolGrid(listOf(
+                    ToolDef(Icons.Outlined.Draw, R.string.qa_sign, R.string.tool_sign_hint) { pickFor = { Screen.Viewer(it, sign = true) } },
+                    ToolDef(Icons.Outlined.EditNote, R.string.tool_fill_pdf, R.string.tool_fill_pdf_hint) { pickFor = { Screen.Viewer(it, fill = true) } },
+                    ToolDef(Icons.Outlined.EditNote, R.string.tool_form, R.string.tool_form_hint) { pickFor = { Screen.Form(it) } },
+                ))
+            }
             // Ad slot (plan 3.10): inline banner at the bottom of the hub. Renders nothing while ads are off.
             com.wizlabs.ads.compose.WizBannerAd(AdsSetup.TOOLS, inline = true)
         }
@@ -600,5 +611,49 @@ private fun CompressContent(nav: Nav, src: PdfSource) {
             dismissButton = { TextButton(onClick = discard) { Text(if (gained) "Discard" else "OK", color = WizMuted) } },
             containerColor = WizPanel
         )
+    }
+}
+
+
+// ---- Tool tiles (handoff 11 / 12.6) ---------------------------------------------------------------
+
+class ToolDef(val icon: androidx.compose.ui.graphics.vector.ImageVector, val title: Int, val hint: Int, val onClick: () -> Unit)
+
+@Composable
+private fun ToolSection(title: String, content: @Composable () -> Unit) {
+    Column {
+        SectionHeader(title)
+        content()
+    }
+}
+
+/** Two tiles per row. */
+@Composable
+private fun ToolGrid(items: List<ToolDef>) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        items.chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { t -> ToolTile(t, Modifier.weight(1f)) }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ToolTile(t: ToolDef, modifier: Modifier) {
+    val tick = rememberTick()
+    Surface(
+        onClick = { tick(); t.onClick() }, shape = RoundedCornerShape(18.dp), color = WizPanel,
+        border = androidx.compose.foundation.BorderStroke(1.dp, WizLine), modifier = modifier.pressScale(0.97f)
+    ) {
+        Column(Modifier.padding(12.dp).heightIn(min = 96.dp)) {
+            Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(WizYellow.copy(alpha = .12f)), contentAlignment = Alignment.Center) {
+                Icon(t.icon, null, tint = WizYellow, modifier = Modifier.size(24.dp))
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(stringResource(t.title), style = MaterialTheme.typography.titleSmall, maxLines = 2)
+            Text(stringResource(t.hint), style = MaterialTheme.typography.bodySmall, color = WizMuted, maxLines = 2)
+        }
     }
 }

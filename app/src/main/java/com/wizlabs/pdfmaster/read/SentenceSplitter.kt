@@ -9,6 +9,21 @@ object SentenceSplitter {
 
     /** Split on . ! ? । 。 and blank lines; keeps "Dr." / "3.5" together; every char range is within [text]. */
     fun split(text: String): List<Sentence> {
+        val first = splitByPunctuation(text)
+        // ID cards, receipts and slides have no sentence marks: read them line by line instead of as one block.
+        if (first.size <= 1 && text.contains('\n')) {
+            val lines = ArrayList<Sentence>(); var off = 0
+            for (l in text.split('\n')) {
+                val t = l.trim()
+                if (t.isNotEmpty()) { val st = off + l.indexOf(t); lines += Sentence(t, st, st + t.length) }
+                off += l.length + 1
+            }
+            if (lines.size > 1) return lines
+        }
+        return first
+    }
+
+    private fun splitByPunctuation(text: String): List<Sentence> {
         val out = ArrayList<Sentence>()
         var start = 0
         var i = 0

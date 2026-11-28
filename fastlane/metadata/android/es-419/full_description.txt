@@ -1,0 +1,26 @@
+PDF Master convierte tu teléfono en un escáner de documentos y un kit de herramientas PDF.
+Escanea, firma, rellena y arregla PDF, sin marca de agua, sin cuenta y sin suscripción. Tus archivos se quedan en tu teléfono.
+
+ESCANEAR A PDF
+• Detección automática de bordes y captura automática, escaneo por lotes, modo libro (dos páginas de una foto)
+• Aspecto limpio: color Mágico, escala de grises, blanco y negro, sin sombras
+• Escaneo de DNI, códigos QR y de barras
+• PDF con texto buscable mediante OCR (latino, hindi/devanagari, chino, japonés, coreano)
+
+FIRMAR Y RELLENAR
+• Dibuja o fotografía tu firma y colócala en cualquier página
+• Rellenar y firmar: texto, fechas, marcas, iniciales y tus datos guardados
+• Añade texto y notas a cualquier PDF
+
+HERRAMIENTAS PDF
+• Unir, dividir, organizar páginas, comprimir al tamaño que elijas
+• Imágenes a PDF, PDF a JPG, exportar texto (TXT / Word, solo texto)
+• Marca de agua, números de página, proteger o desbloquear con contraseña
+• Imprimir y compartir como imágenes
+
+LEER
+• Lector rápido con búsqueda, miniaturas y modo noche
+• Lectura en voz alta con las voces de tu teléfono
+• Carpetas y destacados
+
+12 idiomas. Hecho por Wiz Labs.

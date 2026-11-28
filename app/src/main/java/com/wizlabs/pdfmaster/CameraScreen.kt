@@ -182,7 +182,7 @@ private fun CameraContent(nav: Nav) {
         if (nav.stack.size >= 2 && nav.stack[nav.stack.size - 2] == Screen.Review) nav.pop() else nav.replace(Screen.Review)
     }
 
-    var bookMode by remember { mutableStateOf(false) }
+    var bookMode by remember { mutableStateOf(ScanSession.bookStart.value.also { ScanSession.bookStart.value = false }) }
     fun capture() {
         if (capturing) return
         capturing = true

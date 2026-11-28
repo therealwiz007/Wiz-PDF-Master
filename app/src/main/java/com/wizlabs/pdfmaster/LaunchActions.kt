@@ -11,6 +11,8 @@ object LaunchActions {
     const val SIGN = "com.wizlabs.pdfmaster.action.SIGN"
     const val OPEN = "com.wizlabs.pdfmaster.action.OPEN"
     var pending by mutableStateOf<String?>(null)
+    /** Debug builds only: show the emotion sheet instead of the app (QA). */
+    var debugSheet by mutableStateOf(false)
 
     fun from(intent: Intent?): Boolean {
         val a = intent?.action

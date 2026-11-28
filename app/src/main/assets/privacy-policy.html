@@ -3,20 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wiz PDF Master – Privacy Policy</title>
+<title>PDF Master (Wiz PDF Master) – Privacy Policy</title>
 <style>
-  :root { color-scheme: dark; }
-  body { background:#0B0B0D; color:#F5F5F7; font-family: -apple-system, Roboto, "Segoe UI", sans-serif; line-height:1.6; margin:0; padding:20px 18px 40px; max-width:760px; margin-inline:auto; }
+  :root { color-scheme: light dark; --bg:#FBFAF8; --fg:#14111A; --body:#3A3442; --muted:#5F5869; --accent:#D61F56; --pillfg:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0F0D13; --fg:#F3F0F7; --body:#D8D3E0; --muted:#A49DB0; --accent:#FF4F82; --pillfg:#1A0610; } }
+  body { background:var(--bg); color:var(--fg); font-family: -apple-system, Roboto, "Segoe UI", sans-serif; line-height:1.6; margin:0; padding:20px 18px 40px; max-width:760px; margin-inline:auto; }
   h1 { font-size:24px; margin:0 0 4px; }
-  h2 { font-size:17px; color:#FFC800; margin:26px 0 6px; }
-  p, li { color:#D6D6DC; font-size:15px; }
-  .muted { color:#9A9AA3; font-size:13px; }
-  .pill { display:inline-block; background:#FFC800; color:#111114; font-weight:700; border-radius:999px; padding:3px 12px; font-size:13px; margin:10px 0 4px; }
+  h2 { font-size:17px; color:var(--accent); margin:26px 0 6px; }
+  p, li { color:var(--body); font-size:15px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .pill { display:inline-block; background:var(--accent); color:var(--pillfg); font-weight:700; border-radius:999px; padding:3px 12px; font-size:13px; margin:10px 0 4px; }
 </style>
 </head>
 <body>
-<h1>Wiz PDF Master — Privacy Policy</h1>
-<p class="muted">Wiz Labs · Effective 16 November 2026</p>
+<h1>PDF Master (Wiz PDF Master) — Privacy Policy</h1>
+<p class="muted">Wiz Labs · Effective 28 November 2026</p>
 <span class="pill">Your documents stay on your phone · No account</span>
 
 <h2>Summary</h2>
@@ -26,11 +27,17 @@
 <h2>Camera</h2>
 <p>The camera is used only while you are scanning, to find page edges and take the photo you ask for. Images are processed on the device and saved inside the app's private storage.</p>
 
+<h2>My details and Fill &amp; Sign</h2>
+<p>If you choose to save "My details" (name, phone, e-mail, address) for Fill &amp; Sign, they are kept only in the app's private storage on your phone, are used only when you tap one to place it on a page, and are never uploaded. Text, dates, ticks and signatures you add are written into a new copy of the PDF on your phone; the original file is not changed. Folders and favourites are a small list stored on your phone.</p>
+
 <h2>Photos and files</h2>
 <p>When you import photos or open a PDF, you choose the file using Android's own picker. The app only gets access to the files you pick. PDFs you open from other apps are read in place and are not copied or uploaded.</p>
 
 <h2>Text recognition (OCR)</h2>
 <p>Text recognition uses Google ML Kit's on-device model, which is bundled inside the app. Recognition runs locally; no images or text are sent to Google or anyone else.</p>
+<h2>Read aloud</h2>
+<p>Read aloud uses the speech engine that is installed on your phone (Android Text-to-Speech). The text on the page is handed to that engine on your phone. If you have chosen a speech engine or voice that works online, that engine's own privacy policy applies; the app does not send the text anywhere itself.</p>
+
 <h2>Google components</h2>
 <p>Google ML Kit and Google Play services may send Google limited technical information, such as the device model, Android version, app version and performance or crash diagnostics, to keep these features working. Your page images and their text are not sent. This is handled by Google under the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
 <p>The optional Smart scanner, the extra text-recognition languages (Devanagari, Chinese, Japanese, Korean) and QR / barcode reading are on-device components of Google Play services. Google Play services downloads these components to your phone itself, and your pages are processed on the phone. A link read from a QR code is opened only when you tap it, in your browser.</p>

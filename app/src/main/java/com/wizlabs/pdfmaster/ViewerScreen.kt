@@ -156,8 +156,8 @@ private val InvertMatrix = ColorMatrix(
 )
 
 @Composable
-fun ViewerScreen(nav: Nav, ref: PdfRef, startSigning: Boolean = false, startFill: Boolean = false) {
-    PdfGate(nav, ref) { src -> ViewerContent(nav, src, startSigning, startFill) }
+fun ViewerScreen(nav: Nav, ref: PdfRef, startSigning: Boolean = false, startFill: Boolean = false, startExport: Boolean = false) {
+    PdfGate(nav, ref) { src -> ViewerContent(nav, src, startSigning, startFill, startExport) }
 }
 
 /**
@@ -247,7 +247,7 @@ internal fun PasswordPrompt(title: String, wrong: Boolean, onCancel: () -> Unit,
 }
 
 @Composable
-private fun ViewerContent(nav: Nav, src: PdfSource, startSigning: Boolean = false, startFill: Boolean = false) {
+private fun ViewerContent(nav: Nav, src: PdfSource, startSigning: Boolean = false, startFill: Boolean = false, startExport: Boolean = false) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
@@ -264,7 +264,7 @@ private fun ViewerContent(nav: Nav, src: PdfSource, startSigning: Boolean = fals
     var hits by remember { mutableStateOf<List<Hit>>(emptyList()) }
     var hitIndex by remember { mutableIntStateOf(0) }
     var indexing by remember { mutableStateOf<Pair<Int, Int>?>(null) }
-    var showExport by remember { mutableStateOf(false) }
+    var showExport by remember { mutableStateOf(startExport) }
     var showRead by remember { mutableStateOf(false) }
     var showGrid by remember { mutableStateOf(false) }
     var showGoTo by remember { mutableStateOf(false) }
@@ -334,8 +334,8 @@ private fun ViewerContent(nav: Nav, src: PdfSource, startSigning: Boolean = fals
             com.wizlabs.pdfmaster.edit.FillKind.DATE -> com.wizlabs.pdfmaster.edit.todayText().let { t ->
                 placeMark(com.wizlabs.pdfmaster.edit.FillAssets.text(t, 12f, false), com.wizlabs.pdfmaster.edit.FillMeta(com.wizlabs.pdfmaster.edit.FillKind.DATE, t, 12f), black)
             }
-            com.wizlabs.pdfmaster.edit.FillKind.TICK -> placeMark(com.wizlabs.pdfmaster.edit.FillAssets.tick(), com.wizlabs.pdfmaster.edit.FillMeta(com.wizlabs.pdfmaster.edit.FillKind.TICK), black, 18f)
-            com.wizlabs.pdfmaster.edit.FillKind.CROSS -> placeMark(com.wizlabs.pdfmaster.edit.FillAssets.cross(), com.wizlabs.pdfmaster.edit.FillMeta(com.wizlabs.pdfmaster.edit.FillKind.CROSS), black, 18f)
+            com.wizlabs.pdfmaster.edit.FillKind.TICK -> placeMark(com.wizlabs.pdfmaster.edit.FillAssets.tick(), com.wizlabs.pdfmaster.edit.FillMeta(com.wizlabs.pdfmaster.edit.FillKind.TICK), black, 26f)
+            com.wizlabs.pdfmaster.edit.FillKind.CROSS -> placeMark(com.wizlabs.pdfmaster.edit.FillAssets.cross(), com.wizlabs.pdfmaster.edit.FillMeta(com.wizlabs.pdfmaster.edit.FillKind.CROSS), black, 26f)
             com.wizlabs.pdfmaster.edit.FillKind.INITIALS -> {
                 val ini = com.wizlabs.pdfmaster.edit.FillText.initials(com.wizlabs.pdfmaster.edit.FillProfile.get(ctx, "name"))
                 if (ini.isEmpty()) { toast(ctx, ctx.getString(R.string.fill_need_name)); showDetails = true }

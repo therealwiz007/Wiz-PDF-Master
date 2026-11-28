@@ -31,13 +31,14 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.Modifier
 import androidx.core.content.FileProvider
 import java.io.File
+import kotlinx.coroutines.launch
 
 sealed interface Screen {
     data object Home : Screen
     data object Camera : Screen
     data object Review : Screen
     data class Crop(val index: Int) : Screen
-    data class Viewer(val ref: PdfRef, val sign: Boolean = false, val fill: Boolean = false) : Screen
+    data class Viewer(val ref: PdfRef, val sign: Boolean = false, val fill: Boolean = false, val export: Boolean = false) : Screen
     data object Settings : Screen
     data object Tools : Screen
     data object Merge : Screen
@@ -131,6 +132,7 @@ class MainActivity : ComponentActivity() {
 
     private fun handleIntent(intent: Intent?) {
         if (LaunchActions.from(intent)) { nav.popTo(Screen.Home); return }
+        if (debugSeed(intent)) return
         HomeShortcuts.refFrom(intent)?.let { ref -> openFromShortcut(ref); return }
         val uri: Uri = when (intent?.action) {
             Intent.ACTION_VIEW -> intent.data
@@ -143,6 +145,23 @@ class MainActivity : ComponentActivity() {
         } ?: return
         if (DefaultPdfApp.isSample(uri)) return      // our own "set as default" sample: the Home card confirms
         openExternal(this, nav, uri)
+    }
+
+    /**
+     * Debug builds only (store screenshots and QA): `--es wiz_seed <folder>` imports the pictures in
+     * files/seed/<folder> through the normal scan pipeline and opens Review. Never active in release builds.
+     */
+    private fun debugSeed(intent: Intent?): Boolean {
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE == 0) return false
+        if (intent?.getBooleanExtra("wiz_sheet", false) == true) { LaunchActions.debugSheet = true; return true }
+        val dir = intent?.getStringExtra("wiz_seed") ?: return false
+        val files = File(filesDir, "seed/$dir").listFiles()?.filter { it.isFile }?.sortedBy { it.name } ?: return true
+        App.appScope.launch(kotlinx.coroutines.Dispatchers.Main) {
+            ScanSession.clear(this@MainActivity)
+            importImages(this@MainActivity, files.map { Uri.fromFile(it) }) { }
+            if (ScanSession.pages.isNotEmpty()) { nav.popTo(Screen.Home); nav.push(Screen.Review) }
+        }
+        return true
     }
 
     /** A PDF pinned to the phone's home screen was tapped. */
@@ -179,6 +198,7 @@ fun AppRoot(nav: Nav) {
     LaunchedEffect(nav.current) { kotlinx.coroutines.delay(650); if (!peek.dragging) peek.reset() }
     // Tell the ads gate where we are, so slots know if they may appear (plan 3.4).
     LaunchedEffect(nav.current) { com.wizlabs.ads.WizAds.onScreen(AdsSetup.nameOf(nav.current)) }
+    if (LaunchActions.debugSheet) { com.wizlabs.pdfmaster.ui.mascot.EmotionSheet(); return }
     val ctxOb = androidx.compose.ui.platform.LocalContext.current
     var showOnboarding by remember { mutableStateOf(!Prefs.onboarded(ctxOb)) }
     if (showOnboarding) {
@@ -210,7 +230,7 @@ fun AppRoot(nav: Nav) {
                 Screen.Camera -> CameraScreen(nav)
                 Screen.Review -> ReviewScreen(nav)
                 is Screen.Crop -> CropScreen(nav, screen.index)
-                is Screen.Viewer -> ViewerScreen(nav, screen.ref, screen.sign, screen.fill)
+                is Screen.Viewer -> ViewerScreen(nav, screen.ref, screen.sign, screen.fill, screen.export)
                 Screen.Settings -> SettingsScreen(nav)
                 Screen.Tools -> ToolsScreen(nav)
                 Screen.Merge -> MergeScreen(nav)

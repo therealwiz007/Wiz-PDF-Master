@@ -1,0 +1,26 @@
+PDF Master telefonunuzu belge tarayıcıya ve PDF araç takımına çevirir.
+PDF'leri tarayın, imzalayın, doldurun ve düzeltin — filigran, hesap ve abonelik olmadan. Dosyalarınız telefonunuzda kalır.
+
+PDF'YE TARA
+• Otomatik kenar algılama ve otomatik çekim, toplu tarama, kitap modu (tek çekimde iki sayfa)
+• Temiz görünüm: Sihirli renk, gri tonlama, siyah beyaz, gölge giderme
+• Kimlik kartı, QR ve barkod tarama
+• OCR ile aranabilir PDF (Latin, Hintçe, Çince, Japonca, Korece)
+
+İMZALA VE DOLDUR
+• İmzanızı çizin veya fotoğraflayın, istediğiniz sayfaya koyun
+• Doldur ve İmzala: metin, tarih, onay işareti, baş harfler ve kayıtlı bilgileriniz
+• Her PDF'ye metin ve not ekleyin
+
+PDF ARAÇLARI
+• Birleştir, böl, sayfaları düzenle, istediğiniz boyuta sıkıştır
+• Resimden PDF'ye, PDF'den JPG'ye, metin dışa aktarma (TXT / Word, yalnızca metin)
+• Filigran, sayfa numarası, parola ekle veya kaldır
+• Yazdır ve resim olarak paylaş
+
+OKU
+• Arama, küçük resimler ve gece modlu hızlı okuyucu
+• Telefonunuzun sesleriyle sesli okuma
+• Klasörler ve yıldızlılar
+
+12 dil. Wiz Labs yapımı.

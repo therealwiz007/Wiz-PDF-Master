@@ -16,6 +16,11 @@ class SentenceSplitterTest {
         val t = "One. Two  three? Four"
         SentenceSplitter.split(t).forEach { assertEquals(it.text, t.substring(it.start, it.end)) }
     }
+    @Test fun linesWhenThereAreNoSentenceMarks() {
+        val t = "MEMBER ID CARD\nName: Meera\nValid till: 31 Dec 2028"
+        assertEquals(listOf("MEMBER ID CARD", "Name: Meera", "Valid till: 31 Dec 2028"), s(t))
+        SentenceSplitter.split(t).forEach { assertEquals(it.text, t.substring(it.start, it.end)) }
+    }
     @Test fun emptyAndSpaces() { assertEquals(emptyList<String>(), s("  \n ")) }
     @Test fun indexAt() {
         val ss = SentenceSplitter.split("One. Two. Three.")

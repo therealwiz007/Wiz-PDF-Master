@@ -1,0 +1,57 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 860 >>
+stream
+BT /F2 22 Tf 60 780 Td (RENTAL APPLICATION FORM) Tj ET
+BT /F1 11 Tf 60 756 Td (Please complete all fields and sign below. Applications are reviewed within 3 working days.) Tj ET
+BT /F1 12 Tf 60 690 Td (Full name) Tj ET
+0.6 G 60 682 m 360 682 l S
+BT /F1 12 Tf 60 634 Td (Phone number) Tj ET
+0.6 G 60 626 m 360 626 l S
+BT /F1 12 Tf 60 578 Td (Email address) Tj ET
+0.6 G 60 570 m 360 570 l S
+BT /F1 12 Tf 60 522 Td (Current address) Tj ET
+0.6 G 60 514 m 360 514 l S
+BT /F1 12 Tf 60 466 Td (Move-in date) Tj ET
+0.6 G 60 458 m 360 458 l S
+BT /F1 12 Tf 60 410 Td (Monthly income) Tj ET
+0.6 G 60 402 m 360 402 l S
+BT /F1 12 Tf 60 340 Td (I have a pet) Tj ET
+0 G 160 338 14 14 re S
+BT /F1 12 Tf 200 340 Td (I smoke) Tj ET
+260 338 14 14 re S
+BT /F1 12 Tf 60 270 Td (Signature) Tj ET
+0.6 G 60 252 m 300 252 l S
+BT /F1 12 Tf 340 270 Td (Date) Tj ET
+340 252 m 480 252 l S
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000001161 00000 n 
+0000001231 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1306
+%%EOF

@@ -5,7 +5,7 @@ Everything needed to publish, in the order Play Console asks for it.
 ## 1. App details
 | Field | Value |
 |---|---|
-| App name | Wiz PDF Master: Scan & Sign |
+| App name (title) | PDF Master: Scanner & Sign PDF |
 | Package | `com.wizlabs.pdfmaster` |
 | Default language | English (United States) — en-US |
 | App or game | App |

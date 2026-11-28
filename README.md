@@ -1,9 +1,23 @@
-# Wiz PDF Master
+# PDF Master (Wiz PDF Master)
 
-**Scan · Sign · Read — your documents stay on your phone.** A Wiz Labs app that combines a document scanner, a PDF signer, a fast PDF reader and on-device text recognition (OCR) in one app. No accounts; nothing you scan is uploaded.
+**Scan, sign, fill and fix PDFs — no watermark, no account, no subscription. Your documents stay on your phone.** A Wiz Labs app: document scanner, PDF signer, Fill & Sign, PDF toolkit and fast reader, all processed on-device.
 
-- Package: `com.wizlabs.pdfmaster` · Launcher name: **PDF Master** · min Android 8.0 (API 26), target API 36
-- Kotlin + Jetpack Compose, Wiz black-and-yellow look
+- Package: `com.wizlabs.pdfmaster` · Launcher label: **PDF Master** (full name "Wiz PDF Master" in About) · Play title: *PDF Master: Scanner & Sign PDF*
+- Version **2.0.0 (13)** · min Android 8.0 (API 26), target API 36
+- Kotlin + Jetpack Compose, **Ruby Ink** look (light + dark), Outfit headings, mascot **Paige**, 12 UI languages
+- Permissions: `CAMERA`, `VIBRATE`, `INTERNET`, `ACCESS_NETWORK_STATE` (Google Play services components, in-app update check and, in a later release, ads). **No ads and no ad SDK in this version.**
+
+## What's new in 2.0.0
+- Full redesign (Ruby Ink) with a new text-free icon, animated splash, onboarding and the mascot Paige (code-drawn, 10 emotions, tap reactions, battery- and reduce-motion-aware)
+- Home: big Scan card, quick actions (Sign PDF, Fill form, Open PDF, Tools), Recent carousel, **folders, favourites and sorting**
+- **Fill & Sign**: text, date (tap to change), tick, cross, initials, saved details ("My details"), signature; **Add text** boxes. Marks are flattened into a new "(signed)" copy; the original is never changed
+- **Book mode** (one shot of an open book becomes two pages), **smart file names** ("Receipt · 28 Nov 2026")
+- **Export**: TXT, Word (text only), JPG pages, long image, print; **Read aloud** with the phone's voices and sentence highlight
+- Scan shortcuts, Quick Settings tile and a 1x1 widget
+- 12 UI languages (core UI machine translated, not native-reviewed): en, hi, es, pt-BR, in, ar, ru, tr, vi, fr, de, bn
+- Edge-to-edge for Android 15+ without deprecated bar APIs
+
+
 
 ## Features
 
@@ -47,7 +61,7 @@
 | Page rendering | Android `PdfRenderer` | — |
 | Camera | AndroidX CameraX 1.4 | Apache 2.0 |
 
-The manifest strips `INTERNET` and `ACCESS_NETWORK_STATE`, so nothing can leave the phone.
+Documents are processed on the phone and are never uploaded. `INTERNET` / `ACCESS_NETWORK_STATE` are declared for Google components (ML Kit and Play services models, in-app update check) and, in a later release, ads; this version shows no ads and contains no ad SDK (`wiz-ads` 0.3, `--no-sdk`).
 
 ## Build
 
@@ -78,3 +92,10 @@ See [privacy-policy.html](privacy-policy.html) (also bundled in the app under Se
 - `store-assets/`: Play icon (512), feature graphic (1024×500), 6 framed phone screenshots, logo, and **[PLAY_CONSOLE_GUIDE.md](store-assets/PLAY_CONSOLE_GUIDE.md)** (listing, content rating, Data safety answers, release steps)
 - `fastlane/metadata/android/en-US/`: title, short and full description, changelog and images in Play's standard layout
 - `tools/store-art.swift`: regenerates the icon, logo and feature graphic (`swift tools/store-art.swift icons store-assets`) and frames screenshots
+
+
+## Changelog
+- **2.0.0 (13)** — Ruby Ink redesign, Paige mascot, Fill & Sign, add text, folders/favourites/sort, book mode, smart names, export (TXT/Word/long image/print), read aloud, shortcuts/tile/widget, 12 languages, edge-to-edge fixes, wiz-ads 0.3 SDK-free.
+- 1.5.2 (12) — 16 KB page size fix (OpenCV 4.12.0).
+- 1.5.1 (11) — help set the app as the default PDF app.
+- 1.5.0 (10) — smart scanner, multi-language OCR, annotate, forms, watermark, QR.

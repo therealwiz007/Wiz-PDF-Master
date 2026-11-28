@@ -49,6 +49,8 @@ object ScanSession {
     val title = mutableStateOf("")
     /** ID card scan: front and back, laid out together on one sheet when saved. */
     val idCard = mutableStateOf(false)
+    /** Tools > Book asked the camera to start in Book mode. */
+    val bookStart = mutableStateOf(false)
     /** An unfinished scan found on disk at start-up, waiting for "Continue" or "Discard". */
     val pending = mutableStateOf<Draft?>(null)
 

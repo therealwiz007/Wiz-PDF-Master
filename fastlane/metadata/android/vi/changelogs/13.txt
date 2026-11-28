@@ -1,0 +1,5 @@
+• Giao diện mới và trợ lý Paige
+• Điền & Ký: văn bản, ngày, dấu tích, chữ cái đầu
+• Thư mục, gắn sao và sắp xếp
+• Chế độ sách, tên thông minh, Word (chỉ văn bản), in, đọc to
+• 12 ngôn ngữ, lối tắt, ô nhanh và widget

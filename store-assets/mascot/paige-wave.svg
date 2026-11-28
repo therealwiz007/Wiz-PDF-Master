@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+  <title>Paige, the PDF Master mascot (happy)</title>
+  <!-- feet -->
+  <ellipse cx="37.5" cy="86.5" rx="5.5" ry="2.5" fill="#E6E1E8"/><ellipse cx="62.5" cy="86.5" rx="5.5" ry="2.5" fill="#E6E1E8"/>
+  <!-- arms -->
+  <line x1="22" y1="56" x2="13" y2="65" stroke="#E6E1E8" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="78" y1="56" x2="88" y2="38" stroke="#E6E1E8" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- page with folded top-right corner -->
+  <path d="M30,15 L64,15 L78,29 L78,77 Q78,85 70,85 L30,85 Q22,85 22,77 L22,23 Q22,15 30,15 Z" fill="#FFFFFF" stroke="#E6E1E8" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M64,15 L64,29 L78,29 Z" fill="#F2EFF3" stroke="#E6E1E8" stroke-width="1.2" stroke-linejoin="round"/>
+  <!-- belly text lines -->
+  <g stroke="#D9D3DD" stroke-width="2" stroke-linecap="round"><line x1="33" y1="66" x2="67" y2="66"/><line x1="33" y1="71.5" x2="67" y2="71.5"/><line x1="33" y1="77" x2="55" y2="77"/></g>
+  <!-- ruby scan-beam scarf -->
+  <rect x="20" y="49" width="60" height="12" rx="6" fill="#FF6A95" opacity="0.3"/>
+  <rect x="21" y="52" width="58" height="6" rx="3" fill="#D61F56"/>
+  <path d="M70,57 L77,66 L72,68 L66,58 Z" fill="#D61F56"/>
+  <!-- face -->
+  <ellipse cx="40" cy="37" rx="4.6" ry="4.6" fill="#14111A"/><ellipse cx="60" cy="37" rx="4.6" ry="4.6" fill="#14111A"/>
+  <circle cx="41.3" cy="36" r="1.3" fill="#fff" opacity=".9"/><circle cx="61.3" cy="36" r="1.3" fill="#fff" opacity=".9"/>
+  <path d="M35,28.5 Q40,27.3 45,28.5" fill="none" stroke="#14111A" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M55,28.5 Q60,27.3 65,28.5" fill="none" stroke="#14111A" stroke-width="1.6" stroke-linecap="round"/>
+  <ellipse cx="35" cy="44.3" rx="3" ry="1.8" fill="#FF9BB8" opacity=".45"/><ellipse cx="65" cy="44.3" rx="3" ry="1.8" fill="#FF9BB8" opacity=".45"/>
+  <path d="M43,45.6 Q50,51.8 57,45.6" fill="none" stroke="#14111A" stroke-width="2" stroke-linecap="round"/>
+  <!-- mitten hands -->
+  <circle cx="13" cy="65" r="4" fill="#fff" stroke="#E6E1E8" stroke-width="1.2"/><circle cx="88" cy="37" r="4" fill="#fff" stroke="#E6E1E8" stroke-width="1.2"/>
+</svg>

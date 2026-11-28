@@ -238,7 +238,7 @@ fun SignLayer(session: SignSession, page: Int, scale: () -> Float) {
                 val down = awaitFirstDown(requireUnconsumed = false)
                 if (!session.active) return@awaitEachGesture
                 val s = scale().coerceAtLeast(1f)
-                val handleR = 22.dp.toPx() / s
+                val handleR0 = 22.dp.toPx() / s
                 val W = size.width.toFloat(); val H = size.height.toFloat()
                 fun geom(p: Placement): FloatArray {
                     val w = p.w * W; val h = w / p.aspect
@@ -253,6 +253,8 @@ fun SignLayer(session: SignSession, page: Int, scale: () -> Float) {
                 val sel = session.selected?.takeIf { it.page == page }
                 var target: Placement? = null
                 var grab = Grab.BODY
+                // Small marks (a tick, a line of text): shrink the corner buttons so the body can still be grabbed.
+                val handleR = if (sel == null) handleR0 else geom(sel).let { g -> minOf(handleR0, maxOf(10.dp.toPx() / s, 0.4f * minOf(g[2], g[3]))) }
                 if (sel != null) {
                     when {
                         (pos - corner(sel, 1f, 1f)).getDistance() <= handleR -> { target = sel; grab = Grab.HANDLE }
