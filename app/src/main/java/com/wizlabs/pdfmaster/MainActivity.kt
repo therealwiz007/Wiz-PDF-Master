@@ -85,13 +85,25 @@ class MainActivity : ComponentActivity() {
     private val nav = Nav()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
-        )
+        applyBars()
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) handleIntent(intent)
-        setContent { WizTheme { AppRoot(nav) } }
+        setContent {
+            WizTheme {
+                val dark = com.wizlabs.pdfmaster.ui.theme.Ruby.dark
+                androidx.compose.runtime.SideEffect { applyBars() }   // bar icon colours follow the in-app theme
+                AppRoot(nav)
+            }
+        }
+    }
+
+    /** Transparent bars (edge-to-edge); icon colour follows the effective theme, not just the system's. */
+    private fun applyBars() {
+        val detect: (android.content.res.Resources) -> Boolean = { com.wizlabs.pdfmaster.ui.theme.ThemePref.darkNow }
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT, detect),
+            navigationBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT, detect)
+        )
     }
 
     override fun onStart() {

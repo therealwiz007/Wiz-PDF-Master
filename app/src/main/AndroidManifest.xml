@@ -26,7 +26,7 @@
         android:largeHeap="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="Wiz PDF Master"
+        android:label="@string/app_name"
         android:theme="@style/Theme.WizPdf"
         android:enableOnBackInvokedCallback="true"
         android:usesCleartextTraffic="false">
@@ -34,7 +34,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:label="PDF Master"
+            android:label="@string/app_name"
             android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:windowSoftInputMode="adjustResize">
