@@ -17,6 +17,7 @@ import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.Calendar
+import com.wizlabs.pdfmaster.engine.SmartName
 import kotlin.coroutines.coroutineContext
 
 /** Turns the scan session into a PDF in the library, optionally with an invisible OCR text layer. */
@@ -36,13 +37,14 @@ object PdfBuilder {
         pageSize: PageSize,
         quality: Int = 82,
         idCard: Boolean = false,
+        autoName: Boolean = false,
         onProgress: (Progress) -> Unit
     ): Doc {
         val langs = if (ocr) Prefs.ocrLangs(ctx) else setOf(OcrLang.LATIN)
         return try {
-            buildOnce(ctx, pages, name, ocr, langs, pageSize, quality, idCard, unicode = true, onProgress)
+            buildOnce(ctx, pages, name, ocr, langs, pageSize, quality, idCard, autoName, unicode = true, onProgress)
         } catch (e: UnicodeFontFailure) {
-            buildOnce(ctx, pages, name, ocr, langs, pageSize, quality, idCard, unicode = false, onProgress)
+            buildOnce(ctx, pages, name, ocr, langs, pageSize, quality, idCard, autoName, unicode = false, onProgress)
         }
     }
 
@@ -57,6 +59,7 @@ object PdfBuilder {
         pageSize: PageSize,
         quality: Int,
         idCard: Boolean,
+        autoName: Boolean,
         unicode: Boolean,
         onProgress: (Progress) -> Unit
     ): Doc = withContext(Dispatchers.Default) {
@@ -66,6 +69,7 @@ object PdfBuilder {
         val tmp = File(out.path + ".part")
         var anyText = false
         var sheets = 0
+        var finalName = name
         PDDocument().use { doc ->
             val fonts = if (unicode) UnicodeFonts(doc) else null
             doc.documentInformation = PDDocumentInformation().apply {
@@ -107,12 +111,15 @@ object PdfBuilder {
                 } ?: return@forEachIndexed
                 if (sheets == 0) ScanEngine.saveJpeg(ScanEngine.thumb(bmp, 420), Library.thumbOf(ctx, id), 85)
                 if (!text?.words.isNullOrEmpty()) anyText = true
+                // Smart name (N6): from the first page's text, only when the user kept the suggested name.
+                if (autoName && i == 0 && text != null) finalName = smartNameFor(ctx, text!!.text, name)
                 onProgress(Progress(i + 1, pages.size, "Writing"))
                 addImagePage(doc, bmp, text, pageSize, quality, bilevel = look == ScanFilter.BW, fonts = fonts)
                 bmp.recycle()
                 sheets++
             }
             if (sheets == 0) throw java.io.IOException("No page could be prepared")
+            doc.documentInformation.title = finalName
             try {
                 doc.save(tmp)
             } catch (e: Exception) {
@@ -122,7 +129,7 @@ object PdfBuilder {
         }
         if (!tmp.renameTo(out)) { tmp.copyTo(out, overwrite = true); tmp.delete() }
         val now = System.currentTimeMillis()
-        val d = Doc(id, name, sheets, now, now, out.length(), anyText)
+        val d = Doc(id, finalName, sheets, now, now, out.length(), anyText)
         Library.add(d)
         d
     }
@@ -230,6 +237,19 @@ object PdfBuilder {
         }
         cs.endText()
     }
+
+    /** "Receipt · 28 Nov 2026" from OCR text; keeps [fallback] when the page had no usable text. */
+    fun smartNameFor(ctx: Context, ocrText: String, fallback: String): String {
+        if (SmartName.detectType(ocrText) == null && SmartName.firstLine(ocrText) == null) return fallback
+        return SmartName.suggest(ocrText, dateLabel(), ctx.getString(R.string.name_scan)) { t ->
+            ctx.getString(when (t) {
+                SmartName.DocType.INVOICE -> R.string.doctype_invoice; SmartName.DocType.RECEIPT -> R.string.doctype_receipt
+                SmartName.DocType.ID -> R.string.doctype_id; SmartName.DocType.LETTER -> R.string.doctype_letter
+            })
+        }
+    }
+
+    fun dateLabel(): String = java.text.SimpleDateFormat("dd MMM yyyy", java.util.Locale.getDefault()).format(java.util.Date())
 
     fun defaultName(): String {
         val c = Calendar.getInstance()

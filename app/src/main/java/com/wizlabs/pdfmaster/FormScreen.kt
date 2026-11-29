@@ -1,5 +1,6 @@
 package com.wizlabs.pdfmaster
 
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -246,8 +247,8 @@ private fun FormContent(nav: Nav, src: PdfSource) {
                 Column(Modifier.navigationBarsPadding().padding(horizontal = 18.dp, vertical = 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("Flatten", style = MaterialTheme.typography.titleSmall)
-                            Text("Turns the answers into fixed page content that can't be edited", style = MaterialTheme.typography.bodySmall, color = WizMuted)
+                            Text(stringResource(R.string.x_flatten), style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.x_turns_the_answers_into), style = MaterialTheme.typography.bodySmall, color = WizMuted)
                         }
                         Switch(flatten, { flatten = it }, colors = SwitchDefaults.colors(checkedTrackColor = WizYellow, checkedThumbColor = WizInk))
                     }
@@ -257,7 +258,7 @@ private fun FormContent(nav: Nav, src: PdfSource) {
                         colors = ButtonDefaults.buttonColors(containerColor = WizYellow, contentColor = WizInk),
                         shape = RoundedCornerShape(18.dp), contentPadding = PaddingValues(vertical = 16.dp),
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("Save filled form", fontWeight = FontWeight.Bold) }
+                    ) { Text(stringResource(R.string.x_save_filled_form), fontWeight = FontWeight.Bold) }
                 }
             }
         }

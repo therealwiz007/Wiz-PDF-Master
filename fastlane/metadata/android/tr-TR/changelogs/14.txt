@@ -1,0 +1,4 @@
+• Yeni görünüm ve yardımcı Paige
+• Doldur ve İmzala: metin, tarih, onay, baş harfler
+• Klasörler, yıldızlılar ve sıralama
+• Kitap modu, akıllı adlar, Word (yalnızca metin), yazdırma, sesli okuma

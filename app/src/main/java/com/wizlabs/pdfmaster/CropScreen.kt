@@ -1,5 +1,6 @@
 package com.wizlabs.pdfmaster
 
+import androidx.compose.ui.res.stringResource
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -78,7 +79,7 @@ fun CropScreen(nav: Nav, index: Int) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = { nav.pop() }) { Icon(Icons.Outlined.Close, "Cancel") }
-            Text("Adjust corners", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.x_adjust_corners), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
         }
 
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(22.dp), contentAlignment = Alignment.Center) {
@@ -164,7 +165,7 @@ fun CropScreen(nav: Nav, index: Int) {
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)
         ) {
-            WizChip("Auto detect", false, {
+            WizChip(stringResource(R.string.x_auto_detect), false, {
                 scope.launch {
                     val found = withContext(Dispatchers.Default) {
                         ScanEngine.decodeFile(page.original, ScanEngine.REFINE_SIDE)?.let { src ->
@@ -180,7 +181,7 @@ fun CropScreen(nav: Nav, index: Int) {
                     if (found != null) quad = found else toast(ctx, "No edges found — drag the corners")
                 }
             }, icon = Icons.Outlined.AutoFixHigh)
-            WizChip("Full page", quad == Quad.FULL, { quad = Quad.FULL }, icon = Icons.Outlined.Fullscreen)
+            WizChip(stringResource(R.string.x_full_page), quad == Quad.FULL, { quad = Quad.FULL }, icon = Icons.Outlined.Fullscreen)
         }
         Button(
             onClick = {
@@ -195,7 +196,7 @@ fun CropScreen(nav: Nav, index: Int) {
             shape = RoundedCornerShape(18.dp),
             contentPadding = PaddingValues(vertical = 15.dp),
             modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp)
-        ) { Text("Apply crop", fontWeight = FontWeight.Bold) }
+        ) { Text(stringResource(R.string.x_apply_crop), fontWeight = FontWeight.Bold) }
         Spacer(Modifier.width(1.dp))
     }
 }

@@ -1,0 +1,5 @@
+• New look and a friendly helper, Paige
+• Fill & Sign: text, dates, ticks, initials, saved details
+• Folders, favourites and sorting
+• Book mode, smart file names, Word (text only) export, read aloud
+• 12 languages

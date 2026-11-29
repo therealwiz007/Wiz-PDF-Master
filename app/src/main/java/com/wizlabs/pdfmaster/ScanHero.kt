@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -79,7 +80,7 @@ private val InkDark = Color(0xFF34343B)
  * 30 fps while the screen is resumed and focused (a still frame under Battery Saver).
  */
 @Composable
-fun ScanHero(onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun ScanHero(onClick: () -> Unit, modifier: Modifier = Modifier, paige: @Composable (Modifier) -> Unit = {}, line: String? = null) {
     val motion = rememberMotionOn()
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val focused = LocalWindowInfo.current.isWindowFocused
@@ -129,17 +130,17 @@ fun ScanHero(onClick: () -> Unit, modifier: Modifier = Modifier) {
                             Box(Modifier.size(7.dp).clip(CircleShape).background(if (s == 2) WizGood else WizYellow))
                             Spacer(Modifier.width(7.dp))
                             Text(
-                                STAGES[s].uppercase(),
+                                stringResource(STAGES[s]).uppercase(),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (s == 2) WizGood else WizYellow
                             )
                         }
                     }
                     Spacer(Modifier.height(8.dp))
-                    Text("Scan document", style = MaterialTheme.typography.headlineSmall)
+                    Text(stringResource(R.string.scan_document), style = MaterialTheme.typography.headlineSmall)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Edges snap in, shadows vanish and the text becomes searchable.",
+                        line ?: stringResource(R.string.scan_hint),
                         style = MaterialTheme.typography.bodySmall, color = WizMuted
                     )
                     Spacer(Modifier.height(14.dp))
@@ -147,19 +148,21 @@ fun ScanHero(onClick: () -> Unit, modifier: Modifier = Modifier) {
                         Modifier.clip(RoundedCornerShape(50)).background(WizYellow).padding(start = 16.dp, end = 12.dp, top = 9.dp, bottom = 9.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Start scanning", color = WizInk, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.start_scanning), color = WizInk, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.width(6.dp))
                         Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, tint = WizInk, modifier = Modifier.size(16.dp))
                     }
                 }
                 Spacer(Modifier.width(8.dp))
-                Box(Modifier.size(width = 124.dp, height = 156.dp).scanArt { phase.floatValue })
+                Box(Modifier.size(width = 124.dp, height = 156.dp).scanArt { phase.floatValue }) {
+                    paige(Modifier.align(Alignment.BottomEnd).padding(end = 0.dp, bottom = 0.dp))
+                }
             }
         }
     }
 }
 
-private val STAGES = arrayOf("Finding edges", "Edges locked", "Captured")
+private val STAGES = intArrayOf(R.string.stage_finding, R.string.stage_locked, R.string.stage_captured)
 
 private fun stageOf(p: Float) = when {
     p < 0.56f -> 0
@@ -298,7 +301,7 @@ fun Modifier.emptyPagesArt(): Modifier = drawWithCache {
         drawRect(glow)
         rotate(10f, c) { drawRoundRect(WizPanelHi, page.topLeft, page.size, corner) }
         rotate(-5f, c) {
-            drawRoundRect(Color(0xFF2C2C33), page.topLeft, page.size, corner)
+            drawRoundRect(WizPanelHi, page.topLeft, page.size, corner)
             for (i in 0 until 4) {
                 val y = page.top + ph * (0.25f + i * 0.17f)
                 drawLine(WizMuted.copy(alpha = .5f), Offset(page.left + pw * .16f, y), Offset(page.left + pw * (if (i == 3) .55f else .84f), y), 2.6f * d, StrokeCap.Round)

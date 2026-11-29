@@ -1,5 +1,6 @@
 package com.wizlabs.pdfmaster
 
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -150,7 +151,7 @@ fun OcrLanguageSheet(onDone: () -> Unit) {
     val finish = { Prefs.setOcrLangs(ctx, chosen); Prefs.setOcrLangsAsked(ctx); onDone() }
     ModalBottomSheet(onDismissRequest = finish, containerColor = WizPanel) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 18.dp, end = 18.dp, bottom = 14.dp)) {
-            Text("Which languages do you scan?", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.x_which_languages_do_you), style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(4.dp))
             Text(
                 "Searchable text works for English and other Latin scripts out of the box. Tick more only if you need them: " +
@@ -160,7 +161,7 @@ fun OcrLanguageSheet(onDone: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             OcrLanguagePicker(chosen) { chosen = it }
             TextButton(onClick = finish, modifier = Modifier.align(Alignment.End)) {
-                Text("Done", color = WizYellow, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.done), color = WizYellow, fontWeight = FontWeight.Bold)
             }
         }
     }

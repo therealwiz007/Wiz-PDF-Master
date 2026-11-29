@@ -1,5 +1,6 @@
 <resources>
-    <string name="app_name">Wiz PDF Master</string>
+    <string name="app_name">PDF Master</string>
+    <string name="app_full_name">Wiz PDF Master</string>
     <string name="whats_new_title">What\'s new in %1$s</string>
-    <string name="whats_new_body">• Smart scanner: Google\'s scanner for the photos, your own looks and saving afterwards (switch in Settings)\n• Text recognition for Hindi, Chinese, Japanese and Korean\n• Annotate: highlight, draw and add notes\n• Watermark and page numbers\n• Fill in PDF forms\n• QR and barcode scanner\n• Rename several scans at once: long-press one to start</string>
+    <string name="whats_new_body">• New look: Ruby Ink theme, light and dark\n• Meet Paige, your scanning buddy\n• Fill &amp; Sign: text, dates, ticks, initials and your saved details\n• Add text boxes to any PDF\n• Folders, favourites and sorting\n• Book mode, smart file names, Word (text only) export, print and read aloud\n• Scan shortcuts, quick tile and widget</string>
 </resources>

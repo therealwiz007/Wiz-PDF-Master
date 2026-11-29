@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.WizPdf" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/wiz_bg</item>
+    </style>
+</resources>

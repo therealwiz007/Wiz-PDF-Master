@@ -1,5 +1,10 @@
 package com.wizlabs.pdfmaster
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.outlined.TextSnippet
+import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -122,37 +127,44 @@ fun ToolsScreen(nav: Nav) {
     }
 
     Column(Modifier.fillMaxSize().background(WizBg)) {
-        ToolTopBar("PDF tools", "Everything happens on this phone", onBack = { nav.pop() })
+        ToolTopBar(stringResource(R.string.tools_title), stringResource(R.string.tools_sub), onBack = { nav.pop() })
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 18.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            SlimTile(Icons.Outlined.GridView, "Organise pages", "Reorder, rotate, delete or extract pages",
-                onClick = { pickFor = { Screen.Pages(it) } })
-            SlimTile(Icons.AutoMirrored.Outlined.MergeType, "Merge PDFs", "Join several PDFs into one",
-                onClick = { nav.push(Screen.Merge) })
-            SlimTile(Icons.AutoMirrored.Outlined.CallSplit, "Split PDF", "By page ranges or every few pages",
-                onClick = { pickFor = { Screen.Pages(it, split = true) } })
-            SlimTile(Icons.Outlined.Compress, "Compress PDF", "Shrink to a size you choose",
-                onClick = { pickFor = { Screen.Compress(it) } })
-            SlimTile(Icons.Outlined.PhotoLibrary, "Images to PDF", "Pick photos, arrange them, save",
-                onClick = { starter.fresh { pickImages.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } })
-            SlimTile(Icons.Outlined.Image, "PDF to JPG", "Save pages as pictures, or share them",
-                onClick = { pickFor = { Screen.ToJpg(it) } })
-            SlimTile(Icons.Outlined.Lock, "Password", "Lock a PDF, or remove its password",
-                onClick = { pickFor = { Screen.Protect(it) } })
-            SlimTile(Icons.Outlined.Badge, "Scan ID card", "Front and back on one page, real size",
-                onClick = { starter.scan(idCard = true) })
-            SlimTile(Icons.Outlined.Edit, "Annotate", "Highlight, draw and add notes",
-                onClick = { pickFor = { Screen.Annotate(it) } })
-            SlimTile(Icons.Outlined.WaterDrop, "Watermark", "Text or a picture across every page",
-                onClick = { pickFor = { Screen.Stamp(it) } })
-            SlimTile(Icons.Outlined.FormatListNumbered, "Page numbers", "Position, format and start number",
-                onClick = { pickFor = { Screen.Stamp(it, numbers = true) } })
-            SlimTile(Icons.Outlined.EditNote, "Fill a form", "Type into PDF form fields",
-                onClick = { pickFor = { Screen.Form(it) } })
-            SlimTile(Icons.Outlined.QrCodeScanner, "Scan QR or barcode", "Links, Wi-Fi, contacts and more",
-                onClick = { nav.push(Screen.Qr) })
+            ToolSection(stringResource(R.string.tools_convert)) {
+                ToolGrid(listOf(
+                    ToolDef(Icons.Outlined.PhotoLibrary, R.string.tool_img2pdf, R.string.tool_img2pdf_hint) { starter.fresh { pickImages.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } },
+                    ToolDef(Icons.Outlined.Image, R.string.tool_pdf2jpg, R.string.tool_pdf2jpg_hint) { pickFor = { Screen.ToJpg(it) } },
+                    ToolDef(Icons.Outlined.TextSnippet, R.string.tool_export_text, R.string.tool_export_text_hint) { pickFor = { Screen.Viewer(it, export = true) } },
+                ))
+            }
+            ToolSection(stringResource(R.string.tools_edit)) {
+                ToolGrid(listOf(
+                    ToolDef(Icons.AutoMirrored.Outlined.MergeType, R.string.tool_merge, R.string.tool_merge_hint) { nav.push(Screen.Merge) },
+                    ToolDef(Icons.AutoMirrored.Outlined.CallSplit, R.string.tool_split, R.string.tool_split_hint) { pickFor = { Screen.Pages(it, split = true) } },
+                    ToolDef(Icons.Outlined.GridView, R.string.tool_organise, R.string.tool_organise_hint) { pickFor = { Screen.Pages(it) } },
+                    ToolDef(Icons.Outlined.Compress, R.string.tool_compress, R.string.tool_compress_hint) { pickFor = { Screen.Compress(it) } },
+                    ToolDef(Icons.Outlined.WaterDrop, R.string.tool_watermark, R.string.tool_watermark_hint) { pickFor = { Screen.Stamp(it) } },
+                    ToolDef(Icons.Outlined.FormatListNumbered, R.string.tool_numbers, R.string.tool_numbers_hint) { pickFor = { Screen.Stamp(it, numbers = true) } },
+                    ToolDef(Icons.Outlined.Lock, R.string.tool_password, R.string.tool_password_hint) { pickFor = { Screen.Protect(it) } },
+                    ToolDef(Icons.Outlined.Edit, R.string.tb_annotate, R.string.tool_annotate_hint) { pickFor = { Screen.Annotate(it) } },
+                ))
+            }
+            ToolSection(stringResource(R.string.tools_scan)) {
+                ToolGrid(listOf(
+                    ToolDef(Icons.Outlined.Badge, R.string.tool_id, R.string.tool_id_hint) { starter.scan(idCard = true) },
+                    ToolDef(Icons.AutoMirrored.Outlined.MenuBook, R.string.mode_book, R.string.tool_book_hint) { ScanSession.bookStart.value = true; starter.scan() },
+                    ToolDef(Icons.Outlined.QrCodeScanner, R.string.tool_qr, R.string.tool_qr_hint) { nav.push(Screen.Qr) },
+                ))
+            }
+            ToolSection(stringResource(R.string.tools_sign)) {
+                ToolGrid(listOf(
+                    ToolDef(Icons.Outlined.Draw, R.string.qa_sign, R.string.tool_sign_hint) { pickFor = { Screen.Viewer(it, sign = true) } },
+                    ToolDef(Icons.Outlined.EditNote, R.string.tool_fill_pdf, R.string.tool_fill_pdf_hint) { pickFor = { Screen.Viewer(it, fill = true) } },
+                    ToolDef(Icons.Outlined.EditNote, R.string.tool_form, R.string.tool_form_hint) { pickFor = { Screen.Form(it) } },
+                ))
+            }
             // Ad slot (plan 3.10): inline banner at the bottom of the hub. Renders nothing while ads are off.
             com.wizlabs.ads.compose.WizBannerAd(AdsSetup.TOOLS, inline = true)
         }
@@ -187,9 +199,9 @@ private fun PickDocDialog(onDismiss: () -> Unit, onPick: (PdfRef) -> Unit) {
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Choose a PDF") },
+        title = { Text(stringResource(R.string.x_choose_a_pdf)) },
         text = {
-            if (docs.isEmpty()) Text("No scans yet. Browse your phone for a PDF.", color = WizMuted)
+            if (docs.isEmpty()) Text(stringResource(R.string.x_no_scans_yet_browse), color = WizMuted)
             else LazyColumn(Modifier.heightIn(max = 360.dp)) {
                 items(docs, key = { it.id }) { d ->
                     Surface(onClick = { onPick(PdfRef.Local(d.id, d.name)) }, color = androidx.compose.ui.graphics.Color.Transparent, shape = RoundedCornerShape(10.dp)) {
@@ -201,8 +213,8 @@ private fun PickDocDialog(onDismiss: () -> Unit, onPick: (PdfRef) -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { browse.launch(arrayOf("application/pdf")) }) { Text("Browse phone", color = WizYellow) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = WizMuted) } },
+        confirmButton = { TextButton(onClick = { browse.launch(arrayOf("application/pdf")) }) { Text(stringResource(R.string.x_browse_phone), color = WizYellow) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = WizMuted) } },
         containerColor = WizPanel
     )
 }
@@ -257,8 +269,8 @@ fun MergeScreen(nav: Nav) {
             onBack = { nav.pop() }
         )
         Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            WizChip("Add from My scans", false, { pickLibrary = true })
-            WizChip("Add from phone", false, { browse.launch(arrayOf("application/pdf")) })
+            WizChip(stringResource(R.string.x_add_from_my_scans), false, { pickLibrary = true })
+            WizChip(stringResource(R.string.x_add_from_phone), false, { browse.launch(arrayOf("application/pdf")) })
         }
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)) {
             if (items.isEmpty()) item {
@@ -301,9 +313,9 @@ fun MergeScreen(nav: Nav) {
         val chosen = remember { mutableStateListOf<String>() }
         AlertDialog(
             onDismissRequest = { pickLibrary = false },
-            title = { Text("Add from My scans") },
+            title = { Text(stringResource(R.string.x_add_from_my_scans)) },
             text = {
-                if (docs.isEmpty()) Text("No scans yet.", color = WizMuted)
+                if (docs.isEmpty()) Text(stringResource(R.string.x_no_scans_yet), color = WizMuted)
                 else LazyColumn(Modifier.heightIn(max = 360.dp)) {
                     items(docs, key = { it.id }) { d ->
                         val on = d.id in chosen
@@ -327,9 +339,9 @@ fun MergeScreen(nav: Nav) {
                     val refs = chosen.mapNotNull { id -> Library.doc(id) }.map { PdfRef.Local(it.id, it.name) }
                     pickLibrary = false
                     scope.launch { queue += refs; drain() }
-                }) { Text("Add", color = WizYellow, fontWeight = FontWeight.Bold) }
+                }) { Text(stringResource(R.string.x_add), color = WizYellow, fontWeight = FontWeight.Bold) }
             },
-            dismissButton = { TextButton(onClick = { pickLibrary = false }) { Text("Cancel", color = WizMuted) } },
+            dismissButton = { TextButton(onClick = { pickLibrary = false }) { Text(stringResource(R.string.cancel), color = WizMuted) } },
             containerColor = WizPanel
         )
     }
@@ -345,8 +357,8 @@ fun MergeScreen(nav: Nav) {
         var name by remember { mutableStateOf(uniqueDocName(items.first().name, "merged", Library.docs.value.map { it.name }.toSet())) }
         AlertDialog(
             onDismissRequest = { askName = false },
-            title = { Text("Merge PDFs") },
-            text = { OutlinedTextField(name, { name = it }, label = { Text("File name") }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
+            title = { Text(stringResource(R.string.x_merge_pdfs)) },
+            text = { OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.file_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
             confirmButton = {
                 TextButton(onClick = {
                     askName = false
@@ -368,9 +380,9 @@ fun MergeScreen(nav: Nav) {
                             busy = null
                         }
                     }
-                }) { Text("Merge", color = WizYellow, fontWeight = FontWeight.Bold) }
+                }) { Text(stringResource(R.string.x_merge), color = WizYellow, fontWeight = FontWeight.Bold) }
             },
-            dismissButton = { TextButton(onClick = { askName = false }) { Text("Cancel", color = WizMuted) } },
+            dismissButton = { TextButton(onClick = { askName = false }) { Text(stringResource(R.string.cancel), color = WizMuted) } },
             containerColor = WizPanel
         )
     }
@@ -442,7 +454,7 @@ private fun CompressContent(nav: Nav, src: PdfSource) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     CircularProgressIndicator(color = WizYellow)
                     Spacer(Modifier.height(12.dp))
-                    Text("Looking inside the PDF…", color = WizMuted)
+                    Text(stringResource(R.string.x_looking_inside_the_pdf), color = WizMuted)
                 }
             }
             else -> Column(
@@ -450,7 +462,7 @@ private fun CompressContent(nav: Nav, src: PdfSource) {
             ) {
                 Surface(shape = RoundedCornerShape(18.dp), color = WizPanel, border = BorderStroke(1.dp, WizLine), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
-                        Text("Now", style = MaterialTheme.typography.labelMedium, color = WizMuted)
+                        Text(stringResource(R.string.x_now), style = MaterialTheme.typography.labelMedium, color = WizMuted)
                         Text(humanSize(a.size.fileBytes), style = MaterialTheme.typography.headlineSmall)
                         Text(
                             "${a.pages} page${if (a.pages == 1) "" else "s"} · pictures ${humanSize(a.size.imageBytes)} · text and fonts ${humanSize(a.size.overhead)}",
@@ -471,18 +483,18 @@ private fun CompressContent(nav: Nav, src: PdfSource) {
                     PdfCompress.Preset.entries.reversed().forEach { p -> WizChip(p.label, preset == p, { preset = p }) }
                 }
                 Spacer(Modifier.height(8.dp))
-                WizChip("Exact size…", preset == null, { preset = null })
+                WizChip(stringResource(R.string.x_exact_size), preset == null, { preset = null })
                 if (preset == null) {
                     Spacer(Modifier.height(10.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
                             sizeText, { v -> sizeText = v.filter { it.isDigit() || it == '.' || it == ',' }.take(7) },
-                            label = { Text("Target size") }, singleLine = true,
+                            label = { Text(stringResource(R.string.x_target_size)) }, singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier.weight(1f)
                         )
-                        WizChip("KB", !inMb, { inMb = false })
-                        WizChip("MB", inMb, { inMb = true })
+                        WizChip(stringResource(R.string.x_kb), !inMb, { inMb = false })
+                        WizChip(stringResource(R.string.x_mb), inMb, { inMb = true })
                     }
                 }
 
@@ -491,10 +503,10 @@ private fun CompressContent(nav: Nav, src: PdfSource) {
                 Surface(shape = RoundedCornerShape(18.dp), color = WizPanel, border = BorderStroke(1.dp, WizLine), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         when {
-                            preset == null && target == null -> Text("Type the size you need, for example 500 KB.", color = WizMuted)
+                            preset == null && target == null -> Text(stringResource(R.string.x_type_the_size_you), color = WizMuted)
                             e == null -> Row(verticalAlignment = Alignment.CenterVertically) {
                                 CircularProgressIndicator(color = WizYellow, strokeWidth = 3.dp, modifier = Modifier.size(20.dp))
-                                Spacer(Modifier.width(10.dp)); Text("Measuring sample pages…", color = WizMuted)
+                                Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.x_measuring_sample_pages), color = WizMuted)
                             }
                             else -> {
                                 val total = minOf(e.totalBytes, a.size.fileBytes)
@@ -546,7 +558,7 @@ private fun CompressContent(nav: Nav, src: PdfSource) {
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(Icons.Outlined.Compress, null); Spacer(Modifier.width(8.dp))
-                    Text("Compress", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.compress), fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -569,7 +581,7 @@ private fun CompressContent(nav: Nav, src: PdfSource) {
             title = { Text(if (!gained) "Already compact" else if (o.met) "Compressed" else "Closest result") },
             text = {
                 Column {
-                    if (!gained) Text("This PDF can't be made smaller without losing its text.", color = WizMuted)
+                    if (!gained) Text(stringResource(R.string.x_this_pdf_can_t), color = WizMuted)
                     else {
                         Text("${humanSize(a.size.fileBytes)}  →  ${humanSize(o.bytes)}", style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(6.dp))
@@ -599,5 +611,49 @@ private fun CompressContent(nav: Nav, src: PdfSource) {
             dismissButton = { TextButton(onClick = discard) { Text(if (gained) "Discard" else "OK", color = WizMuted) } },
             containerColor = WizPanel
         )
+    }
+}
+
+
+// ---- Tool tiles (handoff 11 / 12.6) ---------------------------------------------------------------
+
+class ToolDef(val icon: androidx.compose.ui.graphics.vector.ImageVector, val title: Int, val hint: Int, val onClick: () -> Unit)
+
+@Composable
+private fun ToolSection(title: String, content: @Composable () -> Unit) {
+    Column {
+        SectionHeader(title)
+        content()
+    }
+}
+
+/** Two tiles per row. */
+@Composable
+private fun ToolGrid(items: List<ToolDef>) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        items.chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { t -> ToolTile(t, Modifier.weight(1f)) }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ToolTile(t: ToolDef, modifier: Modifier) {
+    val tick = rememberTick()
+    Surface(
+        onClick = { tick(); t.onClick() }, shape = RoundedCornerShape(18.dp), color = WizPanel,
+        border = androidx.compose.foundation.BorderStroke(1.dp, WizLine), modifier = modifier.pressScale(0.97f)
+    ) {
+        Column(Modifier.padding(12.dp).heightIn(min = 96.dp)) {
+            Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(WizYellow.copy(alpha = .12f)), contentAlignment = Alignment.Center) {
+                Icon(t.icon, null, tint = WizYellow, modifier = Modifier.size(24.dp))
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(stringResource(t.title), style = MaterialTheme.typography.titleSmall, maxLines = 2)
+            Text(stringResource(t.hint), style = MaterialTheme.typography.bodySmall, color = WizMuted, maxLines = 2)
+        }
     }
 }

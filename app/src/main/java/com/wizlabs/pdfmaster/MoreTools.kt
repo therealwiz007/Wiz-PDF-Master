@@ -1,5 +1,6 @@
 package com.wizlabs.pdfmaster
 
+import androidx.compose.ui.res.stringResource
 import android.content.ClipData
 import android.content.ContentValues
 import android.content.Context
@@ -235,12 +236,12 @@ private fun PdfToJpgContent(nav: Nav, src: PdfSource, startPage: Int?) {
             Panel {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     WizChip("All ${src.pageCount}", all, { all = true })
-                    WizChip("Choose pages", !all, { all = false })
+                    WizChip(stringResource(R.string.x_choose_pages), !all, { all = false })
                 }
                 if (!all) {
                     Spacer(Modifier.height(10.dp))
                     OutlinedTextField(
-                        ranges, { ranges = it.take(200) }, label = { Text("Pages, for example 1-3,5") }, singleLine = true,
+                        ranges, { ranges = it.take(200) }, label = { Text(stringResource(R.string.x_pages_for_example_1)) }, singleLine = true,
                         isError = ranges.isNotBlank() && parsed is RangeResult.Error,
                         supportingText = { if (ranges.isNotBlank() && parsed is RangeResult.Error) Text(parsed.message) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
@@ -266,9 +267,9 @@ private fun PdfToJpgContent(nav: Nav, src: PdfSource, startPage: Int?) {
             SectionHeader("Picture quality")
             Panel {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    WizChip("Small file", quality == 75, { quality = 75 })
-                    WizChip("Balanced", quality == 90, { quality = 90 })
-                    WizChip("Finest", quality == 97, { quality = 97 })
+                    WizChip(stringResource(R.string.x_small_file), quality == 75, { quality = 75 })
+                    WizChip(stringResource(R.string.x_balanced), quality == 90, { quality = 90 })
+                    WizChip(stringResource(R.string.x_finest), quality == 97, { quality = 97 })
                 }
             }
             Spacer(Modifier.height(18.dp))
@@ -291,7 +292,7 @@ private fun PdfToJpgContent(nav: Nav, src: PdfSource, startPage: Int?) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(Icons.Outlined.Share, null, tint = WizYellow); Spacer(Modifier.width(8.dp))
-                Text("Share", color = WizText, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.share), color = WizText, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(8.dp))
             Text(
@@ -364,7 +365,7 @@ private fun ProtectContent(nav: Nav, src: PdfSource) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 18.dp, vertical = 8.dp)) {
             if (locked) {
                 Panel {
-                    Text("This PDF is locked", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.x_this_pdf_is_locked), style = MaterialTheme.typography.titleSmall)
                     Spacer(Modifier.height(4.dp))
                     Text(
                         "You opened it with its password. The copy saved here opens without one.",
@@ -375,16 +376,16 @@ private fun ProtectContent(nav: Nav, src: PdfSource) {
                 SectionHeader("Password to open")
                 Panel {
                     OutlinedTextField(
-                        pw, { pw = it.take(64) }, label = { Text("Password") }, singleLine = true,
+                        pw, { pw = it.take(64) }, label = { Text(stringResource(R.string.x_password)) }, singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
-                        pw2, { pw2 = it.take(64) }, label = { Text("Type it again") }, singleLine = true,
+                        pw2, { pw2 = it.take(64) }, label = { Text(stringResource(R.string.x_type_it_again)) }, singleLine = true,
                         isError = pw2.isNotEmpty() && pw2 != pw,
-                        supportingText = { if (pw2.isNotEmpty() && pw2 != pw) Text("The two passwords are different") },
+                        supportingText = { if (pw2.isNotEmpty() && pw2 != pw) Text(stringResource(R.string.x_the_two_passwords_are)) },
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         modifier = Modifier.fillMaxWidth()
@@ -402,7 +403,7 @@ private fun ProtectContent(nav: Nav, src: PdfSource) {
                     if (limited) {
                         Spacer(Modifier.height(8.dp))
                         OutlinedTextField(
-                            owner, { owner = it.take(64) }, label = { Text("Owner password (optional)") }, singleLine = true,
+                            owner, { owner = it.take(64) }, label = { Text(stringResource(R.string.x_owner_password_optional)) }, singleLine = true,
                             isError = owner.isNotEmpty() && owner == pw,
                             supportingText = {
                                 Text(
@@ -428,7 +429,7 @@ private fun ProtectContent(nav: Nav, src: PdfSource) {
                 Text(if (locked) "Save unlocked copy" else "Save locked copy", fontWeight = FontWeight.Bold)
             }
             if (local != null) TextButton(onClick = { confirmReplace = true }, enabled = ready && !busy, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                Text("Replace the original instead", color = if (ready && !busy) WizMuted else WizMuted.copy(alpha = .4f))
+                Text(stringResource(R.string.x_replace_the_original_instead), color = if (ready && !busy) WizMuted else WizMuted.copy(alpha = .4f))
             }
             Spacer(Modifier.height(20.dp))
         }
@@ -446,8 +447,8 @@ private fun ProtectContent(nav: Nav, src: PdfSource) {
                 color = WizMuted
             )
         },
-        confirmButton = { TextButton(onClick = { confirmReplace = false; save(true) }) { Text("Replace", color = WizBad) } },
-        dismissButton = { TextButton(onClick = { confirmReplace = false }) { Text("Cancel", color = WizMuted) } },
+        confirmButton = { TextButton(onClick = { confirmReplace = false; save(true) }) { Text(stringResource(R.string.x_replace), color = WizBad) } },
+        dismissButton = { TextButton(onClick = { confirmReplace = false }) { Text(stringResource(R.string.cancel), color = WizMuted) } },
         containerColor = WizPanel
     )
 }

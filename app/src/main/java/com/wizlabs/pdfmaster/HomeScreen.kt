@@ -98,6 +98,28 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.outlined.CreateNewFolder
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material.icons.outlined.Sort
+import androidx.compose.material.icons.outlined.DriveFileMove
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.wizlabs.pdfmaster.data.LibraryFilter
+import com.wizlabs.pdfmaster.data.LibraryIndex
+import com.wizlabs.pdfmaster.data.FolderInfo
+import com.wizlabs.pdfmaster.data.SortKey
+import com.wizlabs.pdfmaster.engine.Expression
+import com.wizlabs.pdfmaster.engine.PaigeBrain
+import com.wizlabs.pdfmaster.engine.PaigeEvent
+import com.wizlabs.pdfmaster.ui.mascot.Paige
+import com.wizlabs.pdfmaster.ui.mascot.PaigeBus
+import com.wizlabs.pdfmaster.ui.mascot.lineText
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -111,12 +133,17 @@ fun HomeScreen(nav: Nav) {
     val scope = rememberCoroutineScope()
     val docs by Library.docs.collectAsState()
     val recents by Library.recents.collectAsState()
-    var tab by rememberSaveable { mutableStateOf(0) }
+    val index by Library.index.collectAsState()
+    var filter by remember { mutableStateOf<LibraryFilter>(LibraryFilter.All) }
+    var sort by rememberSaveable { mutableStateOf(SortKey.DATE) }
+    var showOpened by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     var importing by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var renameDoc by remember { mutableStateOf<Doc?>(null) }
     var deleteDoc by remember { mutableStateOf<Doc?>(null) }
     var exportDoc by remember { mutableStateOf<Doc?>(null) }
+    var folderDialog by remember { mutableStateOf<FolderDialog?>(null) }
+    var moveDialog by remember { mutableStateOf<Pair<Doc, Boolean>?>(null) }   // doc, copy?
     val listState = rememberLazyListState()
     val intro = rememberIntro()
     var updateCard by remember { mutableStateOf(false) }
@@ -127,9 +154,27 @@ fun HomeScreen(nav: Nav) {
     var batchRename by remember { mutableStateOf(false) }
     androidx.activity.compose.BackHandler(enabled = picked.isNotEmpty()) { picked = emptySet() }
     LaunchedEffect(Unit) { SmartScanner.warmUp(ctx) }
+    // Shortcut, Quick Settings tile or widget asked for something (N10).
+    val launchAction = LaunchActions.pending
+
+    // Paige: the posted event (scan saved, export done ...) while fresh, else the settled idle mood.
+    val hour = remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) }
+    val idle = remember(docs.isEmpty(), hour) { PaigeBrain.react(PaigeEvent.HomeIdle(docs.isNotEmpty(), hour)) }
+    var posted by remember { mutableStateOf(PaigeBus.fresh()) }
+    var actionToken by remember { mutableStateOf(0) }
+    LaunchedEffect(PaigeBus.token) {
+        val m = PaigeBus.fresh()
+        if (m != null) { posted = m; actionToken++; kotlinx.coroutines.delay(8000); posted = null }
+    }
+    val mood = posted ?: idle
+    var tapped by remember { mutableStateOf(0) }
+    LaunchedEffect(idle) { if (idle.action != com.wizlabs.pdfmaster.engine.Action.NONE) actionToken++ }
 
     val openPdf = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) openExternal(ctx, nav, uri)
+    }
+    val openPdfToFill = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) openExternal(ctx, nav, uri, fill = true)
     }
     val openPdfToSign = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) openExternal(ctx, nav, uri, sign = true)
@@ -153,10 +198,21 @@ fun HomeScreen(nav: Nav) {
         }
     }
 
+    LaunchedEffect(launchAction) {
+        when (launchAction) {
+            LaunchActions.SCAN -> { LaunchActions.pending = null; starter.scan() }
+            LaunchActions.SIGN -> { LaunchActions.pending = null; openPdfToSign.launch(arrayOf("application/pdf")) }
+            LaunchActions.OPEN -> { LaunchActions.pending = null; openPdf.launch(arrayOf("application/pdf")) }
+        }
+    }
+
     val q = query.trim()
-    val shownDocs = remember(docs, q) { if (q.isEmpty()) docs else docs.filter { it.name.contains(q, true) } }
+    val shownDocs = remember(docs, index, filter, sort, q) { index.view(docs, filter, sort, q) }
     val shownRecents = remember(recents, q) { if (q.isEmpty()) recents else recents.filter { it.name.contains(q, true) } }
-    val showFab by remember { derivedStateOf { listState.firstVisibleItemIndex > 1 } }
+    val showFab by remember { derivedStateOf { listState.firstVisibleItemIndex > 2 } }
+    val docIds = remember(docs) { docs.map { it.id } }
+    // The chosen folder may have been deleted.
+    LaunchedEffect(index.folders) { (filter as? LibraryFilter.InFolder)?.let { f -> if (index.folders.none { it.id == f.folderId }) filter = LibraryFilter.All } }
 
     Box(Modifier.fillMaxSize().background(WizBg)) {
         LazyColumn(
@@ -169,17 +225,13 @@ fun HomeScreen(nav: Nav) {
                     Modifier.fillMaxWidth().statusBarsPadding().padding(top = 14.dp, bottom = 6.dp).rise(intro, 0),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(WizYellow),
-                        contentAlignment = Alignment.Center
-                    ) { Icon(Icons.Outlined.DocumentScanner, null, tint = WizInk, modifier = Modifier.size(24.dp)) }
-                    Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Wiz PDF Master", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text("Scan · Read · Sign  —  stays on your phone", style = MaterialTheme.typography.bodySmall, color = WizMuted)
+                        Text(stringResource(R.string.home_title), style = MaterialTheme.typography.displaySmall)
+                        // brand motif: a short ruby beam under the wordmark
+                        Box(Modifier.padding(top = 4.dp).size(width = 44.dp, height = 3.dp).clip(RoundedCornerShape(2.dp)).background(WizYellow))
                     }
-                    IconButton(onClick = { nav.push(Screen.Settings) }) {
-                        Icon(Icons.Outlined.Settings, "Settings", tint = WizText)
+                    IconButton(onClick = { nav.push(Screen.Settings) }, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Outlined.Settings, stringResource(R.string.home_settings), tint = WizText)
                     }
                 }
             }
@@ -195,46 +247,46 @@ fun HomeScreen(nav: Nav) {
                             Column(Modifier.weight(1f)) {
                                 val n = draft.pages.size
                                 Text(
-                                    if (draft.idCard) "Continue ID card scan ($n side${if (n == 1) "" else "s"})"
-                                    else "Continue scan ($n page${if (n == 1) "" else "s"})",
+                                    if (draft.idCard) (if (n == 1) stringResource(R.string.scan_draft_side) else stringResource(R.string.scan_draft_sides, n))
+                                    else (if (n == 1) stringResource(R.string.scan_draft_page) else stringResource(R.string.scan_draft_n_pages, n)),
                                     style = MaterialTheme.typography.titleSmall
                                 )
-                                Text("Not saved yet", style = MaterialTheme.typography.bodySmall, color = WizMuted)
+                                Text(stringResource(R.string.not_saved), style = MaterialTheme.typography.bodySmall, color = WizMuted)
                             }
-                            TextButton(onClick = { ScanSession.clear(ctx) }) { Text("Discard", color = WizMuted) }
+                            TextButton(onClick = { ScanSession.clear(ctx) }) { Text(stringResource(R.string.discard), color = WizMuted) }
                             TextButton(onClick = {
                                 if (ScanSession.resume(ctx)) nav.push(Screen.Review) else toast(ctx, "That scan is no longer available")
-                            }) { Text("Continue", color = WizYellow, fontWeight = FontWeight.Bold) }
+                            }) { Text(stringResource(R.string.continue_), color = WizYellow, fontWeight = FontWeight.Bold) }
                         }
                     }
                 }
             }
             item {
                 Spacer(Modifier.height(10.dp))
-                ScanHero(onClick = { starter.scan() }, modifier = Modifier.rise(intro, 1))
-                Spacer(Modifier.height(12.dp))
-                Row(Modifier.rise(intro, 2), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    ActionTile(
-                        Icons.Outlined.PhotoLibrary, "Import photos", "Gallery → PDF",
-                        onClick = { starter.fresh { pickImages.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } },
-                        modifier = Modifier.weight(1f)
-                    )
-                    ActionTile(
-                        Icons.Outlined.FileOpen, "Open PDF", "From phone storage",
-                        onClick = { openPdf.launch(arrayOf("application/pdf")) },
-                        modifier = Modifier.weight(1f)
-                    )
+                ScanHero(onClick = { starter.scan() }, modifier = Modifier.rise(intro, 1),
+                    paige = { m ->
+                        Paige(mood.expression, m, 72.dp, action = if (tapped > 0 && posted == null) com.wizlabs.pdfmaster.engine.Action.NONE else mood.action, actionToken = actionToken,
+                            glasses = mood.glasses, lockProp = mood.lockProp, onTap = { tapped++ })
+                    },
+                    line = lineText(mood.line, mood.arg))
+                Spacer(Modifier.height(14.dp))
+                QuickActionRow(
+                    Modifier.rise(intro, 2),
+                    onSign = { openPdfToSign.launch(arrayOf("application/pdf")) },
+                    onFill = { openPdfToFill.launch(arrayOf("application/pdf")) },
+                    onOpen = { openPdf.launch(arrayOf("application/pdf")) },
+                    onTools = { nav.push(Screen.Tools) }
+                )
+            }
+            if (docs.size >= 2 && q.isEmpty()) item(key = "recent") {
+                Column(Modifier.rise(intro, 3)) {
+                    SectionHeader(stringResource(R.string.home_recent))
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(docs.sortedByDescending { it.modified }.take(8), key = { it.id }) { d ->
+                            RecentCard(d) { nav.push(Screen.Viewer(PdfRef.Local(d.id, d.name))) }
+                        }
+                    }
                 }
-                Spacer(Modifier.height(12.dp))
-                SlimTile(
-                    Icons.Outlined.Draw, "Sign a PDF", "Add your handwritten signature",
-                    onClick = { openPdfToSign.launch(arrayOf("application/pdf")) }, modifier = Modifier.rise(intro, 2)
-                )
-                Spacer(Modifier.height(10.dp))
-                SlimTile(
-                    Icons.Outlined.Build, "PDF tools", "Merge, annotate, watermark, forms, QR",
-                    onClick = { nav.push(Screen.Tools) }, modifier = Modifier.rise(intro, 3)
-                )
             }
             item {
                 Spacer(Modifier.height(18.dp))
@@ -243,48 +295,89 @@ fun HomeScreen(nav: Nav) {
                     onValueChange = { query = it },
                     modifier = Modifier.fillMaxWidth().rise(intro, 3),
                     singleLine = true,
-                    placeholder = { Text("Search documents") },
+                    placeholder = { Text(stringResource(R.string.home_search)) },
                     leadingIcon = { Icon(Icons.Outlined.Search, null) },
                     trailingIcon = {
-                        if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Outlined.Close, "Clear") }
+                        if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Outlined.Close, stringResource(R.string.home_search_clear)) }
                     },
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(18.dp),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     colors = OutlinedTextFieldDefaults.colors(
                         unfocusedContainerColor = WizPanel, focusedContainerColor = WizPanel,
                         unfocusedBorderColor = WizLine, focusedBorderColor = WizYellow
                     )
                 )
-                Spacer(Modifier.height(14.dp))
-                Row(Modifier.rise(intro, 4), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    WizChip("My scans  ${docs.size}", tab == 0, { tab = 0 })
-                    WizChip("Recent PDFs  ${recents.size}", tab == 1, { tab = 1 })
+                SectionHeader(stringResource(R.string.library), trailing = {
+                    var m by remember { mutableStateOf(false) }
+                    Box {
+                        TextButton(onClick = { m = true }) {
+                            Icon(Icons.Outlined.Sort, null, Modifier.size(18.dp), tint = WizMuted); Spacer(Modifier.width(4.dp))
+                            Text(stringResource(when (sort) { SortKey.DATE -> R.string.sort_date; SortKey.NAME -> R.string.sort_name; SortKey.SIZE -> R.string.sort_size }), color = WizMuted)
+                        }
+                        DropdownMenu(m, { m = false }, containerColor = WizPanelHi) {
+                            SortKey.entries.forEach { k ->
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(when (k) { SortKey.DATE -> R.string.sort_date; SortKey.NAME -> R.string.sort_name; SortKey.SIZE -> R.string.sort_size }), color = if (k == sort) WizYellow else WizText) },
+                                    onClick = { sort = k; m = false }
+                                )
+                            }
+                        }
+                    }
+                })
+                LazyRow(Modifier.rise(intro, 4), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item { WizChip("${stringResource(R.string.chip_all)}  ${docs.size}", !showOpened && filter == LibraryFilter.All, { showOpened = false; filter = LibraryFilter.All }) }
+                    item { WizChip("★ ${index.count(LibraryFilter.Favourites, docIds)}", !showOpened && filter == LibraryFilter.Favourites, { showOpened = false; filter = LibraryFilter.Favourites }) }
+                    items(index.folders, key = { it.id }) { f ->
+                        val sel = !showOpened && (filter as? LibraryFilter.InFolder)?.folderId == f.id
+                        FolderChip(f.name, index.count(LibraryFilter.InFolder(f.id), docIds), sel,
+                            onClick = { showOpened = false; filter = LibraryFilter.InFolder(f.id) },
+                            onLong = { folderDialog = FolderDialog.Rename(f) })
+                    }
+                    item { WizChip(stringResource(R.string.chip_opened) + "  ${recents.size}", showOpened, { showOpened = true }) }
+                    item { WizChip(stringResource(R.string.chip_new_folder), false, { folderDialog = FolderDialog.Create }, icon = Icons.Outlined.CreateNewFolder) }
                 }
                 Spacer(Modifier.height(6.dp))
             }
 
-            if (tab == 0) {
+            if (!showOpened) {
                 if (shownDocs.isEmpty()) item(key = "empty-docs") {
+                    val isAll = filter == LibraryFilter.All
                     EmptyState(
                         Modifier.rise(intro, 5),
-                        Icons.Outlined.DocumentScanner,
-                        if (q.isEmpty()) "No scans yet" else "Nothing matches “$q”",
-                        if (q.isEmpty()) "Tap Scan document to turn paper into a crisp, searchable PDF." else "Try a different name."
+                        showPaige = isAll && q.isEmpty() && docs.isEmpty(),
+                        title = when {
+                            q.isNotEmpty() -> stringResource(R.string.empty_search, q)
+                            filter == LibraryFilter.Favourites -> stringResource(R.string.empty_fav)
+                            filter is LibraryFilter.InFolder -> stringResource(R.string.empty_folder)
+                            else -> stringResource(R.string.empty_title)
+                        },
+                        body = when {
+                            q.isNotEmpty() -> stringResource(R.string.empty_search_body)
+                            filter == LibraryFilter.Favourites -> stringResource(R.string.empty_fav_body)
+                            filter is LibraryFilter.InFolder -> stringResource(R.string.empty_folder_body)
+                            else -> stringResource(R.string.empty_body)
+                        }
                     )
                 }
                 itemsIndexed(shownDocs, key = { _, it -> it.id }) { i, d ->
+                    val meta = index.metaOf(d.id)
                     DocRow(
                         d,
+                        folderName = index.folders.firstOrNull { it.id == meta.folderId }?.name,
+                        favourite = meta.favourite,
                         modifier = Modifier.animateItem().rise(intro, 5 + i),
                         selecting = picked.isNotEmpty(),
                         selected = d.id in picked,
                         onToggle = { picked = if (d.id in picked) picked - d.id else picked + d.id },
                         onOpen = { nav.push(Screen.Viewer(PdfRef.Local(d.id, d.name))) },
+                        onStar = { Library.updateIndex { it.toggleFavourite(d.id) } },
                         onShare = { sharePdf(ctx, shareUriFor(ctx, d), d.name) },
                         onRename = { renameDoc = d },
                         onSave = { exportDoc = d; saveTo.launch(safeFileName(d.name) + ".pdf") },
                         onPages = { nav.push(Screen.Pages(PdfRef.Local(d.id, d.name))) },
                         onCompress = { nav.push(Screen.Compress(PdfRef.Local(d.id, d.name))) },
+                        onMove = { moveDialog = d to false },
+                        onCopy = { moveDialog = d to true },
                         onDelete = { deleteDoc = d }
                     )
                     // Ad slot (plan 3.10): after the 3rd document, only with 3+ documents, never while
@@ -294,12 +387,9 @@ fun HomeScreen(nav: Nav) {
                 }
             } else {
                 if (shownRecents.isEmpty()) item(key = "empty-recents") {
-                    EmptyState(
-                        Modifier.rise(intro, 5),
-                        Icons.Outlined.FolderOpen,
-                        if (q.isEmpty()) "No recent PDFs" else "Nothing matches “$q”",
-                        "PDFs you open from your phone, WhatsApp or e-mail show up here."
-                    )
+                    EmptyState(Modifier.rise(intro, 5), showPaige = false,
+                        title = if (q.isEmpty()) stringResource(R.string.empty_recents) else stringResource(R.string.empty_search, q),
+                        body = stringResource(R.string.empty_recents_body))
                 }
                 itemsIndexed(shownRecents, key = { _, it -> it.uri }) { i, r ->
                     RecentRow(
@@ -327,7 +417,7 @@ fun HomeScreen(nav: Nav) {
                 modifier = Modifier.pressScale(),
                 containerColor = WizYellow, contentColor = WizInk,
                 icon = { Icon(Icons.Outlined.DocumentScanner, null) },
-                text = { Text("Scan", fontWeight = FontWeight.Bold) }
+                text = { Text(stringResource(R.string.scan), fontWeight = FontWeight.Bold) }
             )
         }
 
@@ -339,10 +429,10 @@ fun HomeScreen(nav: Nav) {
         ) {
             Surface(color = WizBar, contentColor = WizText, modifier = Modifier.fillMaxWidth()) {
                 Row(Modifier.navigationBarsPadding().padding(start = 18.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("${picked.size} selected", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { picked = shownDocs.map { it.id }.toSet() }) { Text("All", color = WizMuted) }
-                    TextButton(onClick = { picked = emptySet() }) { Text("Cancel", color = WizMuted) }
-                    TextButton(onClick = { batchRename = true }) { Text("Rename", color = WizYellow, fontWeight = FontWeight.Bold) }
+                    Text(stringResource(R.string.selected_n, picked.size), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { picked = shownDocs.map { it.id }.toSet() }) { Text(stringResource(R.string.all), color = WizMuted) }
+                    TextButton(onClick = { picked = emptySet() }) { Text(stringResource(R.string.cancel), color = WizMuted) }
+                    TextButton(onClick = { batchRename = true }) { Text(stringResource(R.string.rename), color = WizYellow, fontWeight = FontWeight.Bold) }
                 }
             }
         }
@@ -361,6 +451,14 @@ fun HomeScreen(nav: Nav) {
     }
     WhatsNewSheet()
     ScanStarterUi(starter)
+    FolderDialogs(folderDialog, { folderDialog = null })
+    moveDialog?.let { (d, copy) ->
+        MoveDialog(d, copy, index.folders, index.metaOf(d.id).folderId, onDismiss = { moveDialog = null }) { target ->
+            if (copy) { if (Library.duplicate(ctx, d, target, ctx.getString(R.string.copy_suffix)) != null) toast(ctx, ctx.getString(R.string.copied)) }
+            else { Library.updateIndex { it.move(d.id, target) }; toast(ctx, ctx.getString(R.string.moved)) }
+            moveDialog = null
+        }
+    }
     if (batchRename) BatchRenameDialog(
         docs.filter { it.id in picked },
         others = docs.filter { it.id !in picked }.map { it.name }.toSet(),
@@ -372,7 +470,7 @@ fun HomeScreen(nav: Nav) {
         AlertDialog(
             onDismissRequest = {},
             confirmButton = {},
-            title = { Text("Importing photos") },
+            title = { Text(stringResource(R.string.x_importing_photos)) },
             text = {
                 Column {
                     Text("Finding page edges… $done of $total", color = WizMuted)
@@ -388,7 +486,7 @@ fun HomeScreen(nav: Nav) {
         var name by remember(d.id) { mutableStateOf(d.name) }
         AlertDialog(
             onDismissRequest = { renameDoc = null },
-            title = { Text("Rename") },
+            title = { Text(stringResource(R.string.rename)) },
             text = {
                 OutlinedTextField(name, { name = it }, singleLine = true, modifier = Modifier.fillMaxWidth())
             },
@@ -396,9 +494,9 @@ fun HomeScreen(nav: Nav) {
                 TextButton(onClick = {
                     if (name.isNotBlank()) Library.rename(d.id, name.trim())
                     renameDoc = null
-                }) { Text("Save", color = WizYellow) }
+                }) { Text(stringResource(R.string.save), color = WizYellow) }
             },
-            dismissButton = { TextButton(onClick = { renameDoc = null }) { Text("Cancel", color = WizMuted) } },
+            dismissButton = { TextButton(onClick = { renameDoc = null }) { Text(stringResource(R.string.cancel), color = WizMuted) } },
             containerColor = WizPanel
         )
     }
@@ -407,28 +505,24 @@ fun HomeScreen(nav: Nav) {
         AlertDialog(
             onDismissRequest = { deleteDoc = null },
             title = { Text("Delete “${d.name}”?") },
-            text = { Text("This removes the PDF from Wiz PDF Master. Copies you shared or saved elsewhere are not affected.", color = WizMuted) },
+            text = { Text(stringResource(R.string.x_this_removes_the_pdf), color = WizMuted) },
             confirmButton = {
-                TextButton(onClick = { Library.delete(ctx, d.id); deleteDoc = null }) { Text("Delete", color = WizBad) }
+                TextButton(onClick = { Library.delete(ctx, d.id); deleteDoc = null }) { Text(stringResource(R.string.delete), color = WizBad) }
             },
-            dismissButton = { TextButton(onClick = { deleteDoc = null }) { Text("Cancel", color = WizMuted) } },
+            dismissButton = { TextButton(onClick = { deleteDoc = null }) { Text(stringResource(R.string.cancel), color = WizMuted) } },
             containerColor = WizPanel
         )
     }
 }
 
 @Composable
-private fun EmptyState(modifier: Modifier, icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, body: String) {
+private fun EmptyState(modifier: Modifier, showPaige: Boolean, title: String, body: String) {
     Column(
         modifier.fillMaxWidth().padding(vertical = 28.dp, horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(Modifier.size(width = 128.dp, height = 112.dp).emptyPagesArt(), contentAlignment = Alignment.BottomEnd) {
-            Box(
-                Modifier.padding(end = 18.dp, bottom = 6.dp).size(34.dp).clip(RoundedCornerShape(11.dp)).background(WizYellow),
-                contentAlignment = Alignment.Center
-            ) { Icon(icon, null, tint = WizInk, modifier = Modifier.size(19.dp)) }
-        }
+        if (showPaige) Paige(Expression.CURIOUS, size = 120.dp, action = com.wizlabs.pdfmaster.engine.Action.PEEK, actionToken = 1)
+        else Box(Modifier.size(width = 128.dp, height = 112.dp).emptyPagesArt())
         Spacer(Modifier.height(14.dp))
         Text(title, style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(4.dp))
@@ -440,16 +534,21 @@ private fun EmptyState(modifier: Modifier, icon: androidx.compose.ui.graphics.ve
 @Composable
 private fun DocRow(
     d: Doc,
+    folderName: String?,
+    favourite: Boolean,
     modifier: Modifier,
     selecting: Boolean,
     selected: Boolean,
     onToggle: () -> Unit,
     onOpen: () -> Unit,
+    onStar: () -> Unit,
     onShare: () -> Unit,
     onRename: () -> Unit,
     onSave: () -> Unit,
     onPages: () -> Unit,
     onCompress: () -> Unit,
+    onMove: () -> Unit,
+    onCopy: () -> Unit,
     onDelete: () -> Unit
 ) {
     val ctx = LocalContext.current
@@ -471,32 +570,43 @@ private fun DocRow(
                 Text(d.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(3.dp))
                 Text(
-                    "${d.pages} page${if (d.pages == 1) "" else "s"} · ${humanSize(d.sizeBytes)}",
-                    style = MaterialTheme.typography.bodySmall, color = WizMuted
+                    (if (d.pages == 1) stringResource(R.string.page_1) else stringResource(R.string.pages_n, d.pages)) + " · " + humanSize(d.sizeBytes),
+                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"), color = WizMuted
                 )
                 Spacer(Modifier.height(5.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(dateFmt.format(Date(d.created)), style = MaterialTheme.typography.labelSmall, color = WizMuted)
                     if (d.searchable) {
                         Spacer(Modifier.width(8.dp))
-                        Badge("SEARCHABLE")
+                        Badge(stringResource(R.string.searchable))
+                    }
+                    if (folderName != null) {
+                        Spacer(Modifier.width(8.dp))
+                        Badge(folderName, WizMuted)
                     }
                 }
             }
+            IconButton(onClick = onStar, modifier = Modifier.size(48.dp)) {
+                Icon(if (favourite) Icons.Outlined.Star else Icons.Outlined.StarBorder,
+                    stringResource(if (favourite) R.string.star_remove else R.string.star_add),
+                    tint = if (favourite) WizYellow else WizMuted)
+            }
             Box {
-                IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, "More", tint = WizMuted) }
+                IconButton(onClick = { menu = true }, modifier = Modifier.size(48.dp)) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more), tint = WizMuted) }
                 DropdownMenu(menu, { menu = false }, containerColor = WizPanelHi) {
-                    MenuItem("Share", Icons.Outlined.Share) { menu = false; onShare() }
-                    MenuItem("Save to device", Icons.Outlined.Save) { menu = false; onSave() }
-                    MenuItem("Rename", Icons.Outlined.DriveFileRenameOutline) { menu = false; onRename() }
-                    MenuItem("Select several", Icons.Outlined.GridView) { menu = false; onToggle() }
-                    MenuItem("Edit pages", Icons.Outlined.GridView) { menu = false; onPages() }
-                    MenuItem("Compress", Icons.Outlined.Compress) { menu = false; onCompress() }
-                    MenuItem("Add to home screen", Icons.Outlined.AddToHomeScreen) {
+                    MenuItem(stringResource(R.string.share), Icons.Outlined.Share) { menu = false; onShare() }
+                    MenuItem(stringResource(R.string.save_to_device), Icons.Outlined.Save) { menu = false; onSave() }
+                    MenuItem(stringResource(R.string.rename), Icons.Outlined.DriveFileRenameOutline) { menu = false; onRename() }
+                    MenuItem(stringResource(R.string.select_several), Icons.Outlined.GridView) { menu = false; onToggle() }
+                    MenuItem(stringResource(R.string.edit_pages), Icons.Outlined.GridView) { menu = false; onPages() }
+                    MenuItem(stringResource(R.string.compress), Icons.Outlined.Compress) { menu = false; onCompress() }
+                    MenuItem(stringResource(R.string.move_to_folder), Icons.Outlined.DriveFileMove) { menu = false; onMove() }
+                    MenuItem(stringResource(R.string.copy_to_folder), Icons.Outlined.ContentCopy) { menu = false; onCopy() }
+                    MenuItem(stringResource(R.string.add_home), Icons.Outlined.AddToHomeScreen) {
                         menu = false
                         if (!HomeShortcuts.pin(ctx, PdfRef.Local(d.id, d.name), thumb)) toast(ctx, "Your home screen app doesn't support shortcuts")
                     }
-                    MenuItem("Delete", Icons.Outlined.Delete, WizBad) { menu = false; onDelete() }
+                    MenuItem(stringResource(R.string.delete), Icons.Outlined.Delete, WizBad) { menu = false; onDelete() }
                 }
             }
         }

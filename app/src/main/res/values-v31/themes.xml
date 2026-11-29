@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.WizPdf" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/wiz_bg</item>
+        <item name="android:windowSplashScreenBackground">@color/wiz_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
+        <item name="android:windowSplashScreenAnimationDuration">600</item>
+    </style>
+</resources>

@@ -30,6 +30,7 @@ class App : Application() {
         com.wizlabs.ads.WizAds.install(this, AdsSetup.config())   // cheap: no SDK, no network
         Library.load(this)
         ScanSession.init(this)
+        appScope.launch(Dispatchers.IO) { com.wizlabs.pdfmaster.edit.FillAssets.sweep(this@App) }   // drop old Fill & Sign helper images
     }
 
     companion object {
@@ -46,7 +47,12 @@ data class Doc(
     val modified: Long,
     val sizeBytes: Long,
     val searchable: Boolean
-)
+) : com.wizlabs.pdfmaster.data.Sortable {
+    override val sortName get() = name
+    override val sortCreated get() = created
+    override val sortSize get() = sizeBytes
+    override val sortId get() = id
+}
 
 /** A PDF from elsewhere on the phone that the user opened recently. */
 data class Recent(val uri: String, val name: String, val opened: Long, val sizeBytes: Long)
@@ -57,6 +63,9 @@ object Library {
     private val _docs = MutableStateFlow<List<Doc>>(emptyList())
     private val _recents = MutableStateFlow<List<Recent>>(emptyList())
     val docs: StateFlow<List<Doc>> = _docs
+    private val _index = MutableStateFlow(com.wizlabs.pdfmaster.data.LibraryIndex())
+    /** Folders and favourites (handoff N2); documents not listed here are simply in "All". */
+    val index: StateFlow<com.wizlabs.pdfmaster.data.LibraryIndex> = _index
     val recents: StateFlow<List<Recent>> = _recents
 
     fun docsDir(ctx: Context) = File(ctx.filesDir, "docs").apply { mkdirs() }
@@ -66,6 +75,7 @@ object Library {
 
     fun load(ctx: Context) {
         root = ctx.filesDir
+        File(root, "library_index.txt").takeIf { it.exists() }?.let { _index.value = com.wizlabs.pdfmaster.data.LibraryIndex.decode(runCatching { it.readText() }.getOrNull()) }
         val f = File(root, "library.json")
         if (!f.exists()) return
         runCatching {
@@ -106,6 +116,31 @@ object Library {
         tmp.renameTo(File(root, "library.json"))
     }
 
+    @Synchronized
+    private fun saveIndex() {
+        val tmp = File(root, "library_index.txt.tmp")
+        tmp.writeText(_index.value.encode())
+        tmp.renameTo(File(root, "library_index.txt"))
+    }
+
+    fun updateIndex(f: (com.wizlabs.pdfmaster.data.LibraryIndex) -> com.wizlabs.pdfmaster.data.LibraryIndex) {
+        _index.value = f(_index.value); saveIndex()
+    }
+
+    /** Copy a document (file, thumbnail, entry) into [folderId]; returns the copy, or null if the file is gone. */
+    fun duplicate(ctx: Context, d: Doc, folderId: String?, suffix: String): Doc? {
+        val src = fileOf(ctx, d.id)
+        if (!src.exists()) return null
+        val id = newId()
+        return runCatching {
+            src.copyTo(fileOf(ctx, id)); thumbOf(ctx, d.id).takeIf { it.exists() }?.copyTo(thumbOf(ctx, id))
+            val now = System.currentTimeMillis()
+            val copy = d.copy(id = id, name = d.name + suffix, created = now, modified = now)
+            add(copy); updateIndex { it.copyTo(d.id, id, folderId) }
+            copy
+        }.getOrNull()
+    }
+
     fun newId(): String = UUID.randomUUID().toString().replace("-", "").take(16)
 
     fun add(doc: Doc) {
@@ -124,6 +159,7 @@ object Library {
         thumbOf(ctx, id).delete()
         _docs.value = _docs.value.filter { it.id != id }
         save()
+        if (id in _index.value.meta) updateIndex { it.forget(id) }
     }
 
     fun touchRecent(ctx: Context, uri: Uri) {
@@ -229,6 +265,10 @@ object Prefs {
     /** The one-time "Which languages do you scan?" question has been answered. */
     fun ocrLangsAsked(ctx: Context) = sp(ctx).getBoolean("ocr_langs_asked", false)
     fun setOcrLangsAsked(ctx: Context) = sp(ctx).edit().putBoolean("ocr_langs_asked", true).apply()
+
+    /** First-run welcome shown (existing installs skip it: they have a library or earlier prefs). */
+    fun onboarded(ctx: Context): Boolean = sp(ctx).getBoolean("onboarded", false) || sp(ctx).contains("seen_v") || sp(ctx).contains("filter") && sp(ctx).all.size > 2
+    fun setOnboarded(ctx: Context) = sp(ctx).edit().putBoolean("onboarded", true).apply()
 
     fun lastPage(ctx: Context, key: String) = sp(ctx).getInt("lp_" + key.hashCode(), 0)
     fun setLastPage(ctx: Context, key: String, page: Int) = sp(ctx).edit().putInt("lp_" + key.hashCode(), page).apply()

@@ -1,5 +1,6 @@
 package com.wizlabs.pdfmaster
 
+import androidx.compose.ui.res.stringResource
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -115,11 +116,11 @@ fun ReviewScreen(nav: Nav) {
         ) {
             IconButton(onClick = { confirmDiscard = true }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Back") }
             Column(Modifier.weight(1f)) {
-                Text("Review", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.x_review), style = MaterialTheme.typography.titleMedium)
                 Text("Page ${current + 1} of ${pages.size}", style = MaterialTheme.typography.bodySmall, color = WizMuted)
             }
             TextButton(onClick = { starter.scan(append = true) }) {
-                Icon(Icons.Outlined.Add, null, tint = WizYellow); Spacer(Modifier.width(4.dp)); Text("Add page", color = WizYellow)
+                Icon(Icons.Outlined.Add, null, tint = WizYellow); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.x_add_page), color = WizYellow)
             }
         }
 
@@ -149,13 +150,13 @@ fun ReviewScreen(nav: Nav) {
             Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Looks blurry —", style = MaterialTheme.typography.bodySmall, color = WizMuted)
+            Text(stringResource(R.string.x_looks_blurry2), style = MaterialTheme.typography.bodySmall, color = WizMuted)
             TextButton(onClick = {
                 // Camera first, then drop the page, so an emptied review doesn't bounce home.
                 nav.push(Screen.Camera)
                 ScanSession.remove(ctx, current)
-            }) { Text("Retake?", color = WizYellow) }
-            TextButton(onClick = { blurDismissed.add(page.id) }) { Text("Keep", color = WizMuted) }
+            }) { Text(stringResource(R.string.x_retake), color = WizYellow) }
+            TextButton(onClick = { blurDismissed.add(page.id) }) { Text(stringResource(R.string.x_keep), color = WizMuted) }
         }
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 6.dp),
@@ -182,7 +183,7 @@ fun ReviewScreen(nav: Nav) {
                 pages.indices.forEach { idx -> if (pages[idx].filter != f) ScanSession.update(ctx, idx) { it.copy(filter = f) } }
                 Prefs.setDefaultFilter(ctx, f)
                 toast(ctx, "${f.label} applied to all pages")
-            }) { Text("Apply to all", color = WizYellow) }
+            }) { Text(stringResource(R.string.x_apply_to_all), color = WizYellow) }
         }
 
         // Page tools
@@ -259,14 +260,14 @@ fun ReviewScreen(nav: Nav) {
     if (showSave) SaveDialog(
         idCard = idCard,
         onDismiss = { showSave = false },
-        onSave = { name, ocr, size ->
+        onSave = { name, ocr, size, autoName ->
             showSave = false
             if (!idCard) { Prefs.setOcrDefault(ctx, ocr); Prefs.setPageSize(ctx, size) }
             progress = PdfBuilder.Progress(0, pages.size, "Preparing")
             saveJob = scope.launch {
                 val snapshot = pages.toList()
                 val result = runCatching {
-                    PdfBuilder.build(ctx, snapshot, name, ocr && !idCard, size, idCard = idCard) { p -> scope.launch { progress = p } }
+                    PdfBuilder.build(ctx, snapshot, name, ocr && !idCard, size, idCard = idCard, autoName = autoName && ocr && !idCard) { p -> scope.launch { progress = p } }
                 }
                 progress = null
                 result.onSuccess { doc ->
@@ -284,7 +285,7 @@ fun ReviewScreen(nav: Nav) {
     progress?.let { p ->
         AlertDialog(
             onDismissRequest = {},
-            title = { Text("Creating PDF") },
+            title = { Text(stringResource(R.string.x_creating_pdf)) },
             text = {
                 Column {
                     Text("${p.stage} · page ${p.page.coerceAtLeast(1)} of ${p.total}", color = WizMuted)
@@ -296,19 +297,19 @@ fun ReviewScreen(nav: Nav) {
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { saveJob?.cancel(); progress = null }) { Text("Cancel", color = WizMuted) } },
+            dismissButton = { TextButton(onClick = { saveJob?.cancel(); progress = null }) { Text(stringResource(R.string.cancel), color = WizMuted) } },
             containerColor = WizPanel
         )
     }
 
     if (confirmDiscard) AlertDialog(
         onDismissRequest = { confirmDiscard = false },
-        title = { Text("Discard this scan?") },
+        title = { Text(stringResource(R.string.x_discard_this_scan)) },
         text = { Text("${pages.size} page${if (pages.size == 1) "" else "s"} will be lost.", color = WizMuted) },
         confirmButton = {
-            TextButton(onClick = { confirmDiscard = false; ScanSession.clear(ctx); nav.popTo(Screen.Home) }) { Text("Discard", color = WizBad) }
+            TextButton(onClick = { confirmDiscard = false; ScanSession.clear(ctx); nav.popTo(Screen.Home) }) { Text(stringResource(R.string.discard), color = WizBad) }
         },
-        dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text("Keep editing", color = WizYellow) } },
+        dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text(stringResource(R.string.x_keep_editing), color = WizYellow) } },
         containerColor = WizPanel
     )
 }
@@ -331,17 +332,21 @@ private fun Tool(icon: ImageVector, label: String, enabled: Boolean = true, tint
 }
 
 @Composable
-private fun SaveDialog(idCard: Boolean, onDismiss: () -> Unit, onSave: (String, Boolean, PageSize) -> Unit) {
+private fun SaveDialog(idCard: Boolean, onDismiss: () -> Unit, onSave: (String, Boolean, PageSize, Boolean) -> Unit) {
     val ctx = LocalContext.current
-    var name by remember { mutableStateOf(if (idCard) PdfBuilder.defaultName().replaceFirst("Scan", "ID card") else PdfBuilder.defaultName()) }
+    val scanWord = stringResource(R.string.name_scan)
+    val suggested = remember { if (idCard) PdfBuilder.defaultName().replaceFirst("Scan", "ID card") else "$scanWord · ${PdfBuilder.dateLabel()}" }
+    var name by remember { mutableStateOf(suggested) }
+    val untouched = name == suggested
     var ocr by remember { mutableStateOf(Prefs.ocrDefault(ctx)) }
     var size by remember { mutableStateOf(Prefs.pageSize(ctx)) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Save as PDF") },
+        title = { Text(stringResource(R.string.x_save_as_pdf)) },
         text = {
             Column {
-                OutlinedTextField(name, { name = it }, label = { Text("File name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.file_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    supportingText = { if (!idCard && ocr) Text(stringResource(R.string.smart_name_hint)) })
                 Spacer(Modifier.height(16.dp))
                 if (idCard) Text(
                     "Both sides go on one A4 page at the card's real size (85.6 × 54 mm), ready to print.",
@@ -349,13 +354,13 @@ private fun SaveDialog(idCard: Boolean, onDismiss: () -> Unit, onSave: (String, 
                 ) else Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Make text searchable", style = MaterialTheme.typography.titleSmall)
-                        Text("Reads the text on your phone (OCR) so you can search and copy it", style = MaterialTheme.typography.bodySmall, color = WizMuted)
+                        Text(stringResource(R.string.x_make_text_searchable), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.x_reads_the_text_on), style = MaterialTheme.typography.bodySmall, color = WizMuted)
                     }
                     Switch(ocr, { ocr = it }, colors = SwitchDefaults.colors(checkedTrackColor = WizYellow, checkedThumbColor = WizInk))
                 }
                 Spacer(Modifier.height(14.dp))
-                Text("Page size", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.x_page_size), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PageSize.entries.forEach { p -> WizChip(p.label, size == p, { size = p }) }
@@ -364,11 +369,11 @@ private fun SaveDialog(idCard: Boolean, onDismiss: () -> Unit, onSave: (String, 
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(name.trim().ifBlank { PdfBuilder.defaultName() }, ocr, size) }) {
-                Text("Save", color = WizYellow, fontWeight = FontWeight.Bold)
+            TextButton(onClick = { onSave(name.trim().ifBlank { PdfBuilder.defaultName() }, ocr, size, untouched) }) {
+                Text(stringResource(R.string.save), color = WizYellow, fontWeight = FontWeight.Bold)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = WizMuted) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = WizMuted) } },
         containerColor = WizPanel
     )
 }

@@ -1,5 +1,6 @@
 package com.wizlabs.pdfmaster
 
+import androidx.compose.ui.res.stringResource
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
@@ -195,7 +196,7 @@ private fun PagesContent(nav: Nav, src: PdfSource, startSplit: Boolean) {
         ) {
             IconButton(onClick = { if (changed) confirmLeave = true else nav.pop() }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Back") }
             Column(Modifier.weight(1f)) {
-                Text("Pages", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.x_pages), style = MaterialTheme.typography.titleMedium)
                 Text(
                     if (selected.isEmpty()) "${items.size} page${if (items.size == 1) "" else "s"}" else "${selected.size} of ${items.size} selected",
                     style = MaterialTheme.typography.bodySmall, color = WizMuted
@@ -206,7 +207,7 @@ private fun PagesContent(nav: Nav, src: PdfSource, startSplit: Boolean) {
             }
             IconButton(onClick = { showSplit = true }) { Icon(Icons.AutoMirrored.Outlined.CallSplit, "Split") }
             TextButton(onClick = { showSave = true }, enabled = changed) {
-                Text("Save", color = if (changed) WizYellow else WizMuted.copy(alpha = .5f), fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.save), color = if (changed) WizYellow else WizMuted.copy(alpha = .5f), fontWeight = FontWeight.Bold)
             }
         }
         Text(
@@ -305,13 +306,13 @@ private fun PagesContent(nav: Nav, src: PdfSource, startSplit: Boolean) {
         val local = src.ref as? PdfRef.Local
         AlertDialog(
             onDismissRequest = { showSave = false },
-            title = { Text("Save changes") },
+            title = { Text(stringResource(R.string.x_save_changes)) },
             text = {
                 Column {
-                    OutlinedTextField(name, { name = it }, label = { Text("Name of the new copy") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.x_name_of_the_new)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     if (local != null) {
                         Spacer(Modifier.height(6.dp))
-                        TextButton(onClick = { showSave = false; confirmReplace = true }) { Text("Replace the original instead", color = WizMuted) }
+                        TextButton(onClick = { showSave = false; confirmReplace = true }) { Text(stringResource(R.string.x_replace_the_original_instead), color = WizMuted) }
                     }
                 }
             },
@@ -325,9 +326,9 @@ private fun PagesContent(nav: Nav, src: PdfSource, startSplit: Boolean) {
                         nav.push(Screen.Viewer(PdfRef.Local(d.id, d.name)))
                         toast(ctx, "Saved as a new copy")
                     }
-                }) { Text("Save copy", color = WizYellow, fontWeight = FontWeight.Bold) }
+                }) { Text(stringResource(R.string.x_save_copy), color = WizYellow, fontWeight = FontWeight.Bold) }
             },
-            dismissButton = { TextButton(onClick = { showSave = false }) { Text("Cancel", color = WizMuted) } },
+            dismissButton = { TextButton(onClick = { showSave = false }) { Text(stringResource(R.string.cancel), color = WizMuted) } },
             containerColor = WizPanel
         )
     }
@@ -336,7 +337,7 @@ private fun PagesContent(nav: Nav, src: PdfSource, startSplit: Boolean) {
         AlertDialog(
             onDismissRequest = { confirmReplace = false },
             title = { Text("Replace “$baseName”?") },
-            text = { Text("The original is overwritten. Deleted pages can't be brought back.", color = WizMuted) },
+            text = { Text(stringResource(R.string.x_the_original_is_overwritten), color = WizMuted) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmReplace = false
@@ -347,9 +348,9 @@ private fun PagesContent(nav: Nav, src: PdfSource, startSplit: Boolean) {
                         nav.push(Screen.Viewer(PdfRef.Local(d.id, d.name)))
                         toast(ctx, "Saved")
                     }
-                }) { Text("Replace", color = WizBad) }
+                }) { Text(stringResource(R.string.x_replace), color = WizBad) }
             },
-            dismissButton = { TextButton(onClick = { confirmReplace = false }) { Text("Cancel", color = WizMuted) } },
+            dismissButton = { TextButton(onClick = { confirmReplace = false }) { Text(stringResource(R.string.cancel), color = WizMuted) } },
             containerColor = WizPanel
         )
     }
@@ -370,10 +371,10 @@ private fun PagesContent(nav: Nav, src: PdfSource, startSplit: Boolean) {
 
     if (confirmLeave) AlertDialog(
         onDismissRequest = { confirmLeave = false },
-        title = { Text("Discard changes?") },
-        text = { Text("Your page edits haven't been saved.", color = WizMuted) },
-        confirmButton = { TextButton(onClick = { confirmLeave = false; nav.pop() }) { Text("Discard", color = WizBad) } },
-        dismissButton = { TextButton(onClick = { confirmLeave = false }) { Text("Keep editing", color = WizYellow) } },
+        title = { Text(stringResource(R.string.x_discard_changes)) },
+        text = { Text(stringResource(R.string.x_your_page_edits_haven), color = WizMuted) },
+        confirmButton = { TextButton(onClick = { confirmLeave = false; nav.pop() }) { Text(stringResource(R.string.discard), color = WizBad) } },
+        dismissButton = { TextButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.x_keep_editing), color = WizYellow) } },
         containerColor = WizPanel
     )
 
@@ -399,7 +400,7 @@ fun BusyDialog(b: Busy, onCancel: () -> Unit) {
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onCancel) { Text("Cancel", color = WizMuted) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel), color = WizMuted) } },
         containerColor = WizPanel
     )
 }
@@ -430,29 +431,29 @@ private fun SplitDialog(pageCount: Int, unsaved: Boolean, onDismiss: () -> Unit,
     var error by remember { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Split PDF") },
+        title = { Text(stringResource(R.string.x_split_pdf)) },
         text = {
             Column {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    WizChip("Page ranges", byRanges, { byRanges = true; error = null })
-                    WizChip("Every N pages", !byRanges, { byRanges = false; error = null })
+                    WizChip(stringResource(R.string.x_page_ranges), byRanges, { byRanges = true; error = null })
+                    WizChip(stringResource(R.string.x_every_n_pages), !byRanges, { byRanges = false; error = null })
                 }
                 Spacer(Modifier.height(12.dp))
                 if (byRanges) {
                     OutlinedTextField(
-                        ranges, { ranges = it; error = null }, singleLine = true, label = { Text("Pages, e.g. 1-3,5") },
+                        ranges, { ranges = it; error = null }, singleLine = true, label = { Text(stringResource(R.string.x_pages_e_g_1)) },
                         isError = error != null, modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Put them all in one PDF", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.x_put_them_all_in), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                         Switch(combine, { combine = it }, colors = SwitchDefaults.colors(checkedTrackColor = WizYellow, checkedThumbColor = WizInk))
                     }
-                    if (!combine) Text("Each range becomes its own PDF.", style = MaterialTheme.typography.bodySmall, color = WizMuted)
+                    if (!combine) Text(stringResource(R.string.x_each_range_becomes_its), style = MaterialTheme.typography.bodySmall, color = WizMuted)
                 } else {
                     OutlinedTextField(
                         every, { every = it.filter(Char::isDigit).take(4); error = null }, singleLine = true,
-                        label = { Text("Pages per PDF") }, isError = error != null,
+                        label = { Text(stringResource(R.string.x_pages_per_pdf)) }, isError = error != null,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -479,9 +480,9 @@ private fun SplitDialog(pageCount: Int, unsaved: Boolean, onDismiss: () -> Unit,
                 }
                 if (groups.size > MAX_SPLIT_PARTS) { error = "That makes ${groups.size} PDFs; the limit is $MAX_SPLIT_PARTS at a time"; return@TextButton }
                 onSplit(groups)
-            }) { Text("Split", color = WizYellow, fontWeight = FontWeight.Bold) }
+            }) { Text(stringResource(R.string.x_split), color = WizYellow, fontWeight = FontWeight.Bold) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = WizMuted) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = WizMuted) } },
         containerColor = WizPanel
     )
 }

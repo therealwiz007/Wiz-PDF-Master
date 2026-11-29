@@ -2,6 +2,7 @@
 
 package com.wizlabs.pdfmaster
 
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -37,6 +38,7 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.LibraryAdd
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.OpenInNew
@@ -128,12 +130,14 @@ class SignSession(val src: PdfSource) {
     var warnCert by mutableStateOf(false)
     var blocked by mutableStateOf<String?>(null)
     var motion = true
+    /** Fill & Sign marks that can be edited again (text, date), by placement id. */
+    val fill = mutableMapOf<Long, com.wizlabs.pdfmaster.edit.FillMeta>()
     private var nextId = 1L
 
     fun enter() { active = true; if (placements.isEmpty()) sheet = true }
 
     fun exit() {
-        active = false; placements.clear(); selected = null; sheet = false; studio = false
+        active = false; placements.clear(); fill.clear(); selected = null; sheet = false; studio = false
         images.clear()
     }
 
@@ -144,13 +148,15 @@ class SignSession(val src: PdfSource) {
     }
 
     /** Drop a signature at ([u], [v]) of [page], sized to fit nicely. */
-    fun add(scope: CoroutineScope, sig: SavedSignature, page: Int, u: Float, v: Float, ink: Int = sig.ink, like: Placement? = null) {
+    fun add(scope: CoroutineScope, sig: SavedSignature, page: Int, u: Float, v: Float, ink: Int = sig.ink, like: Placement? = null, widthPts: Float? = null) {
         val (pw, ph) = src.sizes.getOrElse(page) { 1 to 1 }
         val p = Placement(nextId++, sig.id, page, sig.aspect, ink)
         var w = like?.w ?: .38f
         // Keep the height within 20 % of the page.
         val maxW = .2f * ph / pw.coerceAtLeast(1) * sig.aspect
         if (like == null) w = w.coerceAtMost(maxW).coerceAtLeast(.08f)
+        // Fill & Sign marks have a real size in points: width = points / page width.
+        if (widthPts != null) w = (widthPts / pw.coerceAtLeast(1)).coerceIn(.02f, 1.5f)
         p.w = w; p.cx = u.coerceIn(0f, 1f); p.cy = v.coerceIn(0f, 1f); p.rot = like?.rot ?: 0f
         placements += p
         selected = p
@@ -159,6 +165,7 @@ class SignSession(val src: PdfSource) {
 
     fun remove(scope: CoroutineScope, p: Placement) {
         if (selected === p) selected = null
+        fill.remove(p.id)
         scope.launch {
             if (motion) p.pop.animateTo(0f, tween(120))
             placements.remove(p)
@@ -231,7 +238,7 @@ fun SignLayer(session: SignSession, page: Int, scale: () -> Float) {
                 val down = awaitFirstDown(requireUnconsumed = false)
                 if (!session.active) return@awaitEachGesture
                 val s = scale().coerceAtLeast(1f)
-                val handleR = 22.dp.toPx() / s
+                val handleR0 = 22.dp.toPx() / s
                 val W = size.width.toFloat(); val H = size.height.toFloat()
                 fun geom(p: Placement): FloatArray {
                     val w = p.w * W; val h = w / p.aspect
@@ -246,6 +253,8 @@ fun SignLayer(session: SignSession, page: Int, scale: () -> Float) {
                 val sel = session.selected?.takeIf { it.page == page }
                 var target: Placement? = null
                 var grab = Grab.BODY
+                // Small marks (a tick, a line of text): shrink the corner buttons so the body can still be grabbed.
+                val handleR = if (sel == null) handleR0 else geom(sel).let { g -> minOf(handleR0, maxOf(10.dp.toPx() / s, 0.4f * minOf(g[2], g[3]))) }
                 if (sel != null) {
                     when {
                         (pos - corner(sel, 1f, 1f)).getDistance() <= handleR -> { target = sel; grab = Grab.HANDLE }
@@ -360,7 +369,7 @@ fun SignTopBar(session: SignSession, visiblePage: Int, onClose: () -> Unit, onDo
         Row(Modifier.statusBarsPadding().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, "Stop signing") }
             Column(Modifier.weight(1f)) {
-                Text("Place signature", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.x_place_signature), style = MaterialTheme.typography.titleSmall)
                 val n = session.placements.size
                 Text(
                     "Page ${visiblePage + 1}/${session.src.pageCount} · ${if (n == 0) "none placed" else "$n placed"}",
@@ -372,13 +381,13 @@ fun SignTopBar(session: SignSession, visiblePage: Int, onClose: () -> Unit, onDo
                 enabled = session.placements.isNotEmpty() && session.busy == null,
                 colors = ButtonDefaults.buttonColors(containerColor = WizYellow, contentColor = WizInk, disabledContainerColor = WizPanelHi),
                 modifier = Modifier.padding(end = 8.dp).pressScale()
-            ) { Text("Done", fontWeight = FontWeight.SemiBold) }
+            ) { Text(stringResource(R.string.done), fontWeight = FontWeight.SemiBold) }
         }
     }
 }
 
 @Composable
-fun SignBottomBar(session: SignSession, onAdd: () -> Unit, onDuplicate: () -> Unit) {
+fun SignBottomBar(session: SignSession, onAdd: () -> Unit, onDuplicate: () -> Unit, onFill: (com.wizlabs.pdfmaster.edit.FillKind) -> Unit = {}, onEdit: () -> Unit = {}) {
     val ctx = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val sel = session.selected
@@ -391,14 +400,17 @@ fun SignBottomBar(session: SignSession, onAdd: () -> Unit, onDuplicate: () -> Un
                 })
                 Spacer(Modifier.height(10.dp))
             } else {
-                Text("Tap a signature to move, resize or recolour it", style = MaterialTheme.typography.bodySmall, color = WizMuted)
+                Text(stringResource(R.string.fill_hint), style = MaterialTheme.typography.bodySmall, color = WizMuted)
                 Spacer(Modifier.height(10.dp))
             }
+            com.wizlabs.pdfmaster.edit.FillToolbar(onFill, onSignature = onAdd)
+            Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ToolButton(Icons.Outlined.Add, "Add", WizYellow, enabled = true, onClick = onAdd, modifier = Modifier.weight(1f))
-                ToolButton(Icons.Outlined.ContentCopy, "Copy", WizText, enabled = sel != null, onClick = onDuplicate, modifier = Modifier.weight(1f))
+                if (sel != null && session.fill[sel.id]?.kind.let { it == com.wizlabs.pdfmaster.edit.FillKind.TEXT || it == com.wizlabs.pdfmaster.edit.FillKind.DATE })
+                    ToolButton(Icons.Outlined.Edit, stringResource(R.string.fill_edit), WizYellow, enabled = true, onClick = onEdit, modifier = Modifier.weight(1f))
+                ToolButton(Icons.Outlined.ContentCopy, stringResource(R.string.copy), WizText, enabled = sel != null, onClick = onDuplicate, modifier = Modifier.weight(1f))
                 ToolButton(
-                    Icons.Outlined.LibraryAdd, "All pages", WizText,
+                    Icons.Outlined.LibraryAdd, stringResource(R.string.fill_all_pages), WizText,
                     enabled = sel != null && session.src.pageCount > 1,
                     onClick = {
                         sel?.let {
@@ -408,7 +420,7 @@ fun SignBottomBar(session: SignSession, onAdd: () -> Unit, onDuplicate: () -> Un
                     },
                     modifier = Modifier.weight(1f)
                 )
-                ToolButton(Icons.Outlined.Delete, "Delete", WizBad, enabled = sel != null, onClick = { sel?.let { session.remove(scope, it) } }, modifier = Modifier.weight(1f))
+                ToolButton(Icons.Outlined.Delete, stringResource(R.string.delete), WizBad, enabled = sel != null, onClick = { sel?.let { session.remove(scope, it) } }, modifier = Modifier.weight(1f))
             }
         }
     }
@@ -440,7 +452,7 @@ fun SignBusyOverlay(progress: Pair<Int, Int>) {
     ) {
         Surface(shape = RoundedCornerShape(24.dp), color = WizPanel) {
             Column(Modifier.padding(24.dp).width(240.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Signing…", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.x_signing), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(6.dp))
                 Text(
                     if (progress.second == 0) "Preparing" else "Page ${progress.first} of ${progress.second}",
@@ -468,31 +480,31 @@ fun SignResultSheet(result: PdfStamper.Result, onOpen: () -> Unit, onShare: () -
                 modifier = Modifier.size(56.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value }
             )
             Spacer(Modifier.height(10.dp))
-            Text("Signed copy saved", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.x_signed_copy_saved), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(4.dp))
             Text(
                 "${result.doc.name} · ${result.doc.pages} page${if (result.doc.pages == 1) "" else "s"} · ${humanSize(result.doc.sizeBytes)}",
                 style = MaterialTheme.typography.bodySmall, color = WizMuted, maxLines = 2, overflow = TextOverflow.Ellipsis
             )
-            Text("The original is unchanged.", style = MaterialTheme.typography.bodySmall, color = WizMuted)
+            Text(stringResource(R.string.x_the_original_is_unchanged), style = MaterialTheme.typography.bodySmall, color = WizMuted)
             if (result.encrypted) Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.Lock, null, tint = WizYellow, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Protected with the same password.", style = MaterialTheme.typography.bodySmall, color = WizMuted)
+                Text(stringResource(R.string.x_protected_with_the_same), style = MaterialTheme.typography.bodySmall, color = WizMuted)
             }
             Spacer(Modifier.height(20.dp))
             Button(
                 onClick = onOpen,
                 colors = ButtonDefaults.buttonColors(containerColor = WizYellow, contentColor = WizInk),
                 modifier = Modifier.fillMaxWidth().height(50.dp).pressScale()
-            ) { Icon(Icons.Outlined.OpenInNew, null); Spacer(Modifier.width(8.dp)); Text("Open signed copy", fontWeight = FontWeight.SemiBold) }
+            ) { Icon(Icons.Outlined.OpenInNew, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.x_open_signed_copy), fontWeight = FontWeight.SemiBold) }
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(onClick = onShare, border = BorderStroke(1.dp, WizLine), modifier = Modifier.weight(1f).pressScale()) {
-                    Icon(Icons.Outlined.Share, null, tint = WizText); Spacer(Modifier.width(6.dp)); Text("Share", color = WizText)
+                    Icon(Icons.Outlined.Share, null, tint = WizText); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.share), color = WizText)
                 }
                 OutlinedButton(onClick = onSave, border = BorderStroke(1.dp, WizLine), modifier = Modifier.weight(1f).pressScale()) {
-                    Icon(Icons.Outlined.Save, null, tint = WizText); Spacer(Modifier.width(6.dp)); Text("Save to device", color = WizText, maxLines = 1)
+                    Icon(Icons.Outlined.Save, null, tint = WizText); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.save_to_device), color = WizText, maxLines = 1)
                 }
             }
         }
@@ -503,26 +515,26 @@ fun SignResultSheet(result: PdfStamper.Result, onOpen: () -> Unit, onShare: () -
 fun SignDialogs(session: SignSession, onDiscard: () -> Unit, onSignAnyway: () -> Unit) {
     if (session.confirmDiscard) AlertDialog(
         onDismissRequest = { session.confirmDiscard = false },
-        title = { Text("Discard signatures?") },
-        text = { Text("The signatures you placed on this document will be removed. Your saved signatures stay.", color = WizMuted) },
-        confirmButton = { TextButton(onClick = { session.confirmDiscard = false; onDiscard() }) { Text("Discard", color = WizBad) } },
-        dismissButton = { TextButton(onClick = { session.confirmDiscard = false }) { Text("Keep editing", color = WizMuted) } },
+        title = { Text(stringResource(R.string.x_discard_signatures)) },
+        text = { Text(stringResource(R.string.x_the_signatures_you_placed), color = WizMuted) },
+        confirmButton = { TextButton(onClick = { session.confirmDiscard = false; onDiscard() }) { Text(stringResource(R.string.discard), color = WizBad) } },
+        dismissButton = { TextButton(onClick = { session.confirmDiscard = false }) { Text(stringResource(R.string.x_keep_editing), color = WizMuted) } },
         containerColor = WizPanel
     )
     if (session.warnCert) AlertDialog(
         onDismissRequest = { session.warnCert = false },
-        title = { Text("Already digitally signed") },
+        title = { Text(stringResource(R.string.x_already_digitally_signed)) },
         text = { Text("This PDF has a digital (certificate) signature. Adding your signature makes a new copy, and that digital signature will no longer verify.", color = WizMuted) },
-        confirmButton = { TextButton(onClick = { session.warnCert = false; onSignAnyway() }) { Text("Sign anyway", color = WizYellow) } },
-        dismissButton = { TextButton(onClick = { session.warnCert = false }) { Text("Cancel", color = WizMuted) } },
+        confirmButton = { TextButton(onClick = { session.warnCert = false; onSignAnyway() }) { Text(stringResource(R.string.x_sign_anyway), color = WizYellow) } },
+        dismissButton = { TextButton(onClick = { session.warnCert = false }) { Text(stringResource(R.string.cancel), color = WizMuted) } },
         containerColor = WizPanel
     )
     session.blocked?.let { why ->
         AlertDialog(
             onDismissRequest = { session.blocked = null },
-            title = { Text("Can't sign this PDF") },
+            title = { Text(stringResource(R.string.x_can_t_sign_this)) },
             text = { Text(why, color = WizMuted) },
-            confirmButton = { TextButton(onClick = { session.blocked = null }) { Text("OK", color = WizYellow) } },
+            confirmButton = { TextButton(onClick = { session.blocked = null }) { Text(stringResource(R.string.x_ok), color = WizYellow) } },
             containerColor = WizPanel
         )
     }

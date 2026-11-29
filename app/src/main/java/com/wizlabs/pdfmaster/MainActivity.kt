@@ -2,6 +2,9 @@ package com.wizlabs.pdfmaster
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
 import android.content.Context
 import android.content.Intent
@@ -28,13 +31,14 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.Modifier
 import androidx.core.content.FileProvider
 import java.io.File
+import kotlinx.coroutines.launch
 
 sealed interface Screen {
     data object Home : Screen
     data object Camera : Screen
     data object Review : Screen
     data class Crop(val index: Int) : Screen
-    data class Viewer(val ref: PdfRef, val sign: Boolean = false) : Screen
+    data class Viewer(val ref: PdfRef, val sign: Boolean = false, val fill: Boolean = false, val export: Boolean = false) : Screen
     data object Settings : Screen
     data object Tools : Screen
     data object Merge : Screen
@@ -85,13 +89,25 @@ class MainActivity : ComponentActivity() {
     private val nav = Nav()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
-        )
+        applyBars()
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) handleIntent(intent)
-        setContent { WizTheme { AppRoot(nav) } }
+        setContent {
+            WizTheme {
+                val dark = com.wizlabs.pdfmaster.ui.theme.Ruby.dark
+                androidx.compose.runtime.SideEffect { applyBars() }   // bar icon colours follow the in-app theme
+                AppRoot(nav)
+            }
+        }
+    }
+
+    /** Transparent bars (edge-to-edge); icon colour follows the effective theme, not just the system's. */
+    private fun applyBars() {
+        val detect: (android.content.res.Resources) -> Boolean = { com.wizlabs.pdfmaster.ui.theme.ThemePref.darkNow }
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT, detect),
+            navigationBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT, detect)
+        )
     }
 
     override fun onStart() {
@@ -115,6 +131,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleIntent(intent: Intent?) {
+        if (LaunchActions.from(intent)) { nav.popTo(Screen.Home); return }
+        if (debugSeed(intent)) return
         HomeShortcuts.refFrom(intent)?.let { ref -> openFromShortcut(ref); return }
         val uri: Uri = when (intent?.action) {
             Intent.ACTION_VIEW -> intent.data
@@ -127,6 +145,23 @@ class MainActivity : ComponentActivity() {
         } ?: return
         if (DefaultPdfApp.isSample(uri)) return      // our own "set as default" sample: the Home card confirms
         openExternal(this, nav, uri)
+    }
+
+    /**
+     * Debug builds only (store screenshots and QA): `--es wiz_seed <folder>` imports the pictures in
+     * files/seed/<folder> through the normal scan pipeline and opens Review. Never active in release builds.
+     */
+    private fun debugSeed(intent: Intent?): Boolean {
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE == 0) return false
+        if (intent?.getBooleanExtra("wiz_sheet", false) == true) { LaunchActions.debugSheet = true; return true }
+        val dir = intent?.getStringExtra("wiz_seed") ?: return false
+        val files = File(filesDir, "seed/$dir").listFiles()?.filter { it.isFile }?.sortedBy { it.name } ?: return true
+        App.appScope.launch(kotlinx.coroutines.Dispatchers.Main) {
+            ScanSession.clear(this@MainActivity)
+            importImages(this@MainActivity, files.map { Uri.fromFile(it) }) { }
+            if (ScanSession.pages.isNotEmpty()) { nav.popTo(Screen.Home); nav.push(Screen.Review) }
+        }
+        return true
     }
 
     /** A PDF pinned to the phone's home screen was tapped. */
@@ -147,13 +182,13 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-fun openExternal(ctx: Context, nav: Nav, uri: Uri, sign: Boolean = false) {
+fun openExternal(ctx: Context, nav: Nav, uri: Uri, sign: Boolean = false, fill: Boolean = false) {
     runCatching {
         ctx.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
     val (name, _) = queryNameSize(ctx, uri)
     Library.touchRecent(ctx, uri)
-    nav.push(Screen.Viewer(PdfRef.External(uri, name.removeSuffix(".pdf").removeSuffix(".PDF")), sign))
+    nav.push(Screen.Viewer(PdfRef.External(uri, name.removeSuffix(".pdf").removeSuffix(".PDF")), sign, fill))
 }
 
 @Composable
@@ -163,6 +198,13 @@ fun AppRoot(nav: Nav) {
     LaunchedEffect(nav.current) { kotlinx.coroutines.delay(650); if (!peek.dragging) peek.reset() }
     // Tell the ads gate where we are, so slots know if they may appear (plan 3.4).
     LaunchedEffect(nav.current) { com.wizlabs.ads.WizAds.onScreen(AdsSetup.nameOf(nav.current)) }
+    if (LaunchActions.debugSheet) { com.wizlabs.pdfmaster.ui.mascot.EmotionSheet(); return }
+    val ctxOb = androidx.compose.ui.platform.LocalContext.current
+    var showOnboarding by remember { mutableStateOf(!Prefs.onboarded(ctxOb)) }
+    if (showOnboarding) {
+        OnboardingScreen { Prefs.setOnboarded(ctxOb); showOnboarding = false }
+        return
+    }
     CompositionLocalProvider(LocalBackPeek provides peek) {
     WizBackHandler(nav.current.toString(), enabled = nav.stack.size > 1) { nav.pop() }
     // Surface sets the default text/icon colour for every screen (otherwise plain Text is black).
@@ -188,7 +230,7 @@ fun AppRoot(nav: Nav) {
                 Screen.Camera -> CameraScreen(nav)
                 Screen.Review -> ReviewScreen(nav)
                 is Screen.Crop -> CropScreen(nav, screen.index)
-                is Screen.Viewer -> ViewerScreen(nav, screen.ref, screen.sign)
+                is Screen.Viewer -> ViewerScreen(nav, screen.ref, screen.sign, screen.fill, screen.export)
                 Screen.Settings -> SettingsScreen(nav)
                 Screen.Tools -> ToolsScreen(nav)
                 Screen.Merge -> MergeScreen(nav)

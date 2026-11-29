@@ -44,4 +44,11 @@ data class AdsConfig(
     val productIdRemoveAds: String = "remove_ads",
     val remoteSwitchUrl: String? = null,
     val maxAdContentRating: String = "PG",
+    /** Passed to MobileAds.initialize and UMP in code (Next-Gen SDK). Empty = nothing can load. */
+    val admobAppId: String = "",
+    /** BuildConfig.DEBUG: enables the UMP debug geography and the no-ad-screen assertion. */
+    val debug: Boolean = false,
+    /** UMP ConsentDebugSettings.DebugGeography value, debug builds only (0 = off). */
+    val consentDebugGeography: Int = 0,
+    val testDeviceHashedIds: List<String> = emptyList(),
 )

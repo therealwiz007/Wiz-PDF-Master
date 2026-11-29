@@ -1,0 +1,14 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="scan" android:enabled="true" android:icon="@drawable/ic_shortcut_scan"
+        android:shortcutShortLabel="@string/sc_scan" android:shortcutLongLabel="@string/sc_scan_long">
+        <intent android:action="com.wizlabs.pdfmaster.action.SCAN" android:targetPackage="com.wizlabs.pdfmaster" android:targetClass="com.wizlabs.pdfmaster.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="sign" android:enabled="true" android:icon="@drawable/ic_shortcut_sign"
+        android:shortcutShortLabel="@string/sc_sign" android:shortcutLongLabel="@string/sc_sign_long">
+        <intent android:action="com.wizlabs.pdfmaster.action.SIGN" android:targetPackage="com.wizlabs.pdfmaster" android:targetClass="com.wizlabs.pdfmaster.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="open" android:enabled="true" android:icon="@drawable/ic_shortcut_open"
+        android:shortcutShortLabel="@string/sc_open" android:shortcutLongLabel="@string/sc_open_long">
+        <intent android:action="com.wizlabs.pdfmaster.action.OPEN" android:targetPackage="com.wizlabs.pdfmaster" android:targetClass="com.wizlabs.pdfmaster.MainActivity" />
+    </shortcut>
+</shortcuts>

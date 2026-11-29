@@ -1,5 +1,8 @@
 package com.wizlabs.pdfmaster
 
+import com.wizlabs.pdfmaster.ui.theme.ThemePref
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.stringResource
 import android.webkit.WebView
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -63,9 +66,33 @@ fun SettingsScreen(nav: Nav) {
     Column(Modifier.fillMaxSize().background(WizBg)) {
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { nav.pop() }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Back") }
-            Text("Settings", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.home_settings), style = MaterialTheme.typography.titleLarge)
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp).navigationBarsPadding()) {
+            SectionHeader(stringResource(R.string.set_appearance))
+            Card(Modifier.rise(intro, 1)) {
+                var theme by remember { mutableStateOf(ThemePref.get(ctx)) }
+                Text(stringResource(R.string.set_theme), style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(ThemePref.SYSTEM to R.string.theme_system, ThemePref.LIGHT to R.string.theme_light, ThemePref.DARK to R.string.theme_dark).forEach { (k, label) ->
+                        WizChip(stringResource(label), theme == k, { theme = k; ThemePref.set(ctx, k) })
+                    }
+                }
+                if (android.os.Build.VERSION.SDK_INT >= 33) {
+                    Spacer(Modifier.height(12.dp))
+                    Surface(onClick = { runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_APP_LOCALE_SETTINGS, android.net.Uri.parse("package:" + ctx.packageName))) } },
+                        color = WizPanelHi, contentColor = WizText, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().pressScale(0.98f)) {
+                        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(R.string.set_language), style = MaterialTheme.typography.titleSmall)
+                                Text(stringResource(R.string.set_language_hint), style = MaterialTheme.typography.bodySmall, color = WizMuted)
+                            }
+                            Icon(Icons.Outlined.ChevronRight, null, tint = WizMuted)
+                        }
+                    }
+                }
+            }
             SectionHeader("Scanner")
             Card(Modifier.rise(intro, 1)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -89,7 +116,7 @@ fun SettingsScreen(nav: Nav) {
             }
             SectionHeader("Scanning")
             Card(Modifier.rise(intro, 1)) {
-                Text("Default look", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.x_default_look), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ScanFilter.entries.forEach { f -> WizChip(f.label, filter == f, { filter = f; Prefs.setDefaultFilter(ctx, f) }) }
@@ -103,7 +130,7 @@ fun SettingsScreen(nav: Nav) {
             Card(Modifier.rise(intro, 2)) {
                 ToggleRow("Make text searchable", "Run OCR on every new scan so you can search and copy text", ocr) { ocr = it; Prefs.setOcrDefault(ctx, it) }
                 Spacer(Modifier.height(14.dp))
-                Text("Page size", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.x_page_size), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PageSize.entries.forEach { p -> WizChip(p.label, page == p, { page = p; Prefs.setPageSize(ctx, p) }) }
@@ -124,7 +151,7 @@ fun SettingsScreen(nav: Nav) {
             }
             SectionHeader("Privacy")
             Card(Modifier.rise(intro, 4)) {
-                Text("Your documents stay on this phone", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.x_your_documents_stay_on), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     "Scanning, text recognition and PDF creation all run on your device; nothing you scan, sign or open is uploaded. " +
@@ -135,15 +162,15 @@ fun SettingsScreen(nav: Nav) {
                 Spacer(Modifier.height(10.dp))
                 Surface(onClick = { privacy = true }, color = WizPanelHi, contentColor = WizText, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().pressScale(0.98f)) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Privacy policy", modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.x_privacy_policy), modifier = Modifier.weight(1f))
                         Icon(Icons.Outlined.ChevronRight, null, tint = WizMuted)
                     }
                 }
             }
             SectionHeader("About")
             Card(Modifier.rise(intro, 5)) {
-                Text("Wiz PDF Master $version", style = MaterialTheme.typography.titleSmall)
-                Text("by Wiz Labs", style = MaterialTheme.typography.bodySmall, color = WizMuted)
+                Text(stringResource(R.string.app_full_name) + " $version", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.by_wiz_labs), style = MaterialTheme.typography.bodySmall, color = WizMuted)
                 Spacer(Modifier.height(8.dp))
                 Text(
                     "Open-source engines: OpenCV (Apache 2.0), PDFBox-Android (Apache 2.0), Google ML Kit on-device text recognition, document scanner and barcode reading, AndroidX CameraX.",
@@ -159,14 +186,14 @@ fun SettingsScreen(nav: Nav) {
             Column(Modifier.statusBarsPadding().navigationBarsPadding()) {
                 Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { privacy = false }) { Icon(Icons.Outlined.Close, "Close") }
-                    Text("Privacy policy", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.x_privacy_policy), style = MaterialTheme.typography.titleMedium)
                 }
                 AndroidView(
                     factory = { c ->
                         WebView(c).apply {
                             settings.javaScriptEnabled = false
                             settings.allowFileAccess = false
-                            setBackgroundColor(android.graphics.Color.parseColor("#0B0B0D"))
+                            setBackgroundColor(WizBg.toArgb())
                             loadUrl("file:///android_asset/privacy-policy.html")
                         }
                     },

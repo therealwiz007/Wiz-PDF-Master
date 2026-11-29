@@ -32,6 +32,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import com.wizlabs.pdfmaster.ui.theme.Ruby
+import com.wizlabs.pdfmaster.ui.theme.ThemePref
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -48,66 +54,72 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// ---- Wiz black & yellow palette -------------------------------------------------------------
-val WizBg = Color(0xFF0B0B0D)
-val WizBar = Color(0xFF060607)
-val WizPanel = Color(0xFF17171B)
-val WizPanelHi = Color(0xFF222228)
-val WizLine = Color(0x1FFFFFFF)
-val WizYellow = Color(0xFFFFC800)
-val WizYellowDeep = Color(0xFFE0A800)
-val WizInk = Color(0xFF111114)
-val WizText = Color(0xFFF5F5F7)
-val WizMuted = Color(0xFF9A9AA3)
-val WizGood = Color(0xFF4ADE80)
-val WizBad = Color(0xFFF87171)
-val WizGlass = Color(0x99101012)
+// ---- Ruby Ink palette (light + dark; see ui/theme/RubyTokens.kt) ------------------------------
+// The old Wiz* names stay so every screen keeps compiling; they now read the Ruby tokens.
+val WizBg: Color get() = Ruby.bg
+val WizBar: Color get() = Ruby.bar
+val WizPanel: Color get() = Ruby.surface
+val WizPanelHi: Color get() = Ruby.surfaceHi
+val WizLine: Color get() = Ruby.line
+/** The single action colour (ruby). */
+val WizYellow: Color get() = Ruby.primary
+val WizYellowDeep: Color get() = Ruby.primaryDeep
+/** Colour of content drawn ON the action colour. */
+val WizInk: Color get() = Ruby.onPrimary
+val WizText: Color get() = Ruby.ink
+val WizMuted: Color get() = Ruby.muted
+val WizGood: Color get() = Ruby.good
+val WizBad: Color get() = Ruby.bad
+val WizGlass: Color get() = Ruby.glass
 
-private val WizColors = darkColorScheme(
-    primary = WizYellow,
-    onPrimary = WizInk,
-    primaryContainer = WizYellowDeep,
-    onPrimaryContainer = WizInk,
-    secondary = WizYellow,
-    onSecondary = WizInk,
-    background = WizBg,
-    onBackground = WizText,
-    surface = WizPanel,
-    onSurface = WizText,
-    surfaceVariant = WizPanelHi,
-    onSurfaceVariant = WizMuted,
-    surfaceContainer = WizPanel,
-    surfaceContainerHigh = WizPanelHi,
-    surfaceContainerHighest = WizPanelHi,
-    surfaceContainerLow = WizBg,
-    outline = WizLine,
-    error = WizBad
+private fun rubyScheme() = (if (Ruby.dark) darkColorScheme() else lightColorScheme()).copy(
+    primary = Ruby.primary, onPrimary = Ruby.onPrimary,
+    primaryContainer = Ruby.primaryDeep, onPrimaryContainer = Ruby.onPrimary,
+    secondary = Ruby.primary, onSecondary = Ruby.onPrimary,
+    background = Ruby.bg, onBackground = Ruby.ink,
+    surface = Ruby.surface, onSurface = Ruby.ink,
+    surfaceVariant = Ruby.surfaceHi, onSurfaceVariant = Ruby.muted,
+    surfaceContainer = Ruby.surface, surfaceContainerHigh = Ruby.surfaceHi, surfaceContainerHighest = Ruby.surfaceHi,
+    surfaceContainerLow = Ruby.bg, outline = Ruby.line, error = Ruby.bad
 )
 
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+private val Outfit = FontFamily(
+    Font(R.font.outfit, FontWeight.SemiBold, variationSettings = FontVariation.Settings(FontVariation.weight(600))),
+    Font(R.font.outfit, FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(700)))
+)
+
+/** Scale from handoff section 11: Display 30/36, H1 22/28, H2 17/22, Body 15/22, Label 13/18, Caption 12/16. */
 private val WizType = Typography(
-    displaySmall = TextStyle(fontSize = 32.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp, lineHeight = 38.sp),
-    headlineSmall = TextStyle(fontSize = 25.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp, lineHeight = 31.sp),
-    titleLarge = TextStyle(fontSize = 21.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.2).sp),
-    titleMedium = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
-    titleSmall = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
-    bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 22.sp),
-    bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp),
-    bodySmall = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp),
-    labelLarge = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.2.sp),
-    labelMedium = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.4.sp),
-    labelSmall = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp)
+    displaySmall = TextStyle(fontFamily = Outfit, fontSize = 30.sp, fontWeight = FontWeight.Bold, lineHeight = 36.sp),
+    headlineSmall = TextStyle(fontFamily = Outfit, fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp),
+    titleLarge = TextStyle(fontFamily = Outfit, fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp),
+    titleMedium = TextStyle(fontFamily = Outfit, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, lineHeight = 22.sp),
+    titleSmall = TextStyle(fontFamily = Outfit, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 20.sp),
+    bodyLarge = TextStyle(fontSize = 15.sp, lineHeight = 22.sp),
+    bodyMedium = TextStyle(fontSize = 15.sp, lineHeight = 22.sp),
+    bodySmall = TextStyle(fontSize = 12.sp, lineHeight = 16.sp),
+    labelLarge = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, lineHeight = 18.sp),
+    labelMedium = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp),
+    labelSmall = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp)
 )
 
+/** 12 / 18 / 26 dp shapes (section 11). */
 private val WizShapes = Shapes(
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(24.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(26.dp),
     extraLarge = RoundedCornerShape(28.dp)
 )
 
 @Composable
 fun WizTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = WizColors, typography = WizType, shapes = WizShapes, content = content)
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val sys = androidx.compose.foundation.isSystemInDarkTheme()
+    val dark = when (ThemePref.get(ctx)) { ThemePref.LIGHT -> false; ThemePref.DARK -> true; else -> sys }
+    Ruby.dark = dark
+    ThemePref.darkNow = dark
+    MaterialTheme(colorScheme = rubyScheme(), typography = WizType, shapes = WizShapes, content = content)
 }
 
 @Composable

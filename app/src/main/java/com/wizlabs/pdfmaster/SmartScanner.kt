@@ -1,5 +1,6 @@
 package com.wizlabs.pdfmaster
 
+import androidx.compose.ui.res.stringResource
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -233,15 +234,15 @@ fun ScanStarterUi(starter: ScanStarter) {
         val n = ScanSession.pending.value?.pages?.size ?: ScanSession.pages.size
         AlertDialog(
             onDismissRequest = { starter.pendingAsk = null },
-            title = { Text("Continue previous scan or start new?") },
+            title = { Text(stringResource(R.string.x_continue_previous_scan_or)) },
             text = {
                 Text(
                     "You have an unfinished scan with $n page${if (n == 1) "" else "s"}. Starting a new one deletes it.",
                     color = WizMuted
                 )
             },
-            confirmButton = { TextButton(onClick = { starter.continuePrevious() }) { Text("Continue", color = WizYellow, fontWeight = FontWeight.Bold) } },
-            dismissButton = { TextButton(onClick = { starter.startNew() }) { Text("Start new", color = WizBad) } },
+            confirmButton = { TextButton(onClick = { starter.continuePrevious() }) { Text(stringResource(R.string.continue_), color = WizYellow, fontWeight = FontWeight.Bold) } },
+            dismissButton = { TextButton(onClick = { starter.startNew() }) { Text(stringResource(R.string.x_start_new), color = WizBad) } },
             containerColor = WizPanel
         )
     }
@@ -267,7 +268,7 @@ fun ScanStarterUi(starter: ScanStarter) {
                     Icon(Icons.Outlined.DocumentScanner, null, tint = WizInk, modifier = Modifier.size(34.dp))
                 }
                 Spacer(Modifier.height(16.dp))
-                Text("Opening scanner…", style = MaterialTheme.typography.titleMedium, color = WizYellow)
+                Text(stringResource(R.string.x_opening_scanner), style = MaterialTheme.typography.titleMedium, color = WizYellow)
             }
         }
     }
