@@ -40,3 +40,9 @@ Branch `redesign/wiz-pdf-master-v2.0.0` (from `main` @ `27f9290`). Implementatio
 
 ## NOT DONE / NOT TESTED
 See `SONNET_TO_HAIKU.md` ("Known issues / blockers").
+
+## KPIs
+
+| Date | Installs (dashboard) | Install base | Crash rate | ANR rate | Avg rating | Source / gaps |
+|---|---|---|---|---|---|---|
+| 2026-12-06 | 23 | 74.2% | n/a | n/a | n/a | Play dashboard cards; rating and vitals show no data. Not read: 7-day stats, store performance, rating count, D1/D7/D30, utm share |
