@@ -24,6 +24,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.Modifier
@@ -222,7 +223,8 @@ fun AppRoot(nav: Nav) {
     CompositionLocalProvider(LocalBackPeek provides peek) {
     WizBackHandler(nav.current.toString(), enabled = nav.stack.size > 1) { nav.pop() }
     // Surface sets the default text/icon colour for every screen (otherwise plain Text is black).
-    androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = WizBg, contentColor = WizText) {
+    // imePadding: with edge-to-edge the window no longer resizes for the keyboard (target 35+), so the root lifts content above it.
+    androidx.compose.material3.Surface(Modifier.fillMaxSize().imePadding(), color = WizBg, contentColor = WizText) {
         AnimatedContent(
             targetState = nav.current,
             transitionSpec = {

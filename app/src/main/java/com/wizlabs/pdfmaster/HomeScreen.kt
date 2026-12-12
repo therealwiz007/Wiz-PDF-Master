@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -130,6 +132,7 @@ import java.util.Locale
 
 private val dateFmt = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault())
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(nav: Nav) {
     val ctx = LocalContext.current
@@ -449,7 +452,8 @@ fun HomeScreen(nav: Nav) {
         // One card at a time: this one asks to be the PDF app (once per version) unless the update card showed.
         DefaultAppCard(
             Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 14.dp, vertical = 10.dp),
-            hidden = picked.isNotEmpty() || com.wizlabs.update.WizUpdate.wasShownThisProcess(),
+            hidden = picked.isNotEmpty() || com.wizlabs.update.WizUpdate.wasShownThisProcess() ||
+                WindowInsets.isImeVisible,   // never sits on the search field while typing
             onVisible = { defaultCard = it }
         )
     }

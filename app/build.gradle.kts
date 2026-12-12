@@ -62,7 +62,7 @@ android {
             )
         }
         // Compress native libraries: much smaller download for directly shared APKs.
-        jniLibs { useLegacyPackaging = true }
+        jniLibs { useLegacyPackaging = false }
     }
 }
 
