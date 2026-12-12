@@ -80,6 +80,20 @@ object SignatureStore {
 
     fun get(id: String) = _items.value.firstOrNull { it.id == id }
 
+    /** All signatures with their files (for a backup). */
+    fun snapshot(ctx: Context): List<Pair<SavedSignature, File>> { ensureLoaded(ctx); return _items.value.map { it to fileOf(ctx, it.id) } }
+
+    /** Restore: adds a signature that is not here yet (never overwrites); returns true when added. */
+    @Synchronized
+    fun restore(ctx: Context, sig: SavedSignature, file: File): Boolean {
+        ensureLoaded(ctx)
+        if (_items.value.any { it.id == sig.id }) return false
+        file.copyTo(fileOf(ctx, sig.id), overwrite = true)
+        _items.value = (_items.value + sig).sortedByDescending { it.used }
+        save()
+        return true
+    }
+
     fun update(sig: SavedSignature) {
         _items.value = _items.value.map { if (it.id == sig.id) sig else it }
         save()

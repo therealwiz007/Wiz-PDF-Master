@@ -18,6 +18,9 @@ object WizLinks {
     fun shareText(enabled: Boolean, appName: String, link: String = shareLink()): String? =
         if (enabled) "$appName\n$link" else null
 
+    /** The other live Wiz Labs apps shown under Settings > More Wiz apps (never this app). Keep in step with WIZAPPS_PUBLISHED.md. */
+    val FAMILY = listOf("com.wizlabs.gpscamera", "com.wizlabs.billbox", "com.wizlabs.photofit", "com.wizlabs.wizdipcharts", "com.wizlabs.fueldensity")
+
     fun feedbackSubject(appName: String, versionName: String) = "$appName $versionName feedback"
 
     /** Only the app version, Android version and device model: no ids, no logs. */

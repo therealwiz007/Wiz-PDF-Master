@@ -27,12 +27,14 @@ object WizSettings {
     var sounds by mutableStateOf(true); private set
     var vibration by mutableStateOf(true); private set
     var showMascot by mutableStateOf(true); private set
+    /** Adds "Made with Wiz PDF Master" + the Play link next to a shared PDF (the PDF itself is never changed). ON by default. */
+    var shareLink by mutableStateOf(true); private set
     /** True once the saved values have been read (off the main thread at start-up): Paige never flashes before an OFF is known. */
     var loaded by mutableStateOf(false); private set
 
     fun load(context: Context) {
         val p = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
-        sounds = p.getBoolean("sounds_enabled", true); vibration = p.getBoolean("haptics_enabled", true); showMascot = p.getBoolean("show_mascot", true)
+        sounds = p.getBoolean("sounds_enabled", true); vibration = p.getBoolean("haptics_enabled", true); showMascot = p.getBoolean("show_mascot", true); shareLink = p.getBoolean("share_link", true)
         loaded = true
     }
 
@@ -41,6 +43,7 @@ object WizSettings {
 
     fun setSounds(context: Context, v: Boolean) { sounds = v; put(context, "sounds_enabled", v) }
     fun setVibration(context: Context, v: Boolean) { vibration = v; put(context, "haptics_enabled", v) }
+    fun setShareLink(context: Context, v: Boolean) { shareLink = v; put(context, "share_link", v) }
     fun setShowMascot(context: Context, v: Boolean) { showMascot = v; put(context, "show_mascot", v) }
 }
 

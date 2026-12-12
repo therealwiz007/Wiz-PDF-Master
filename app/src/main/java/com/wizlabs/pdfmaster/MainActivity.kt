@@ -280,6 +280,9 @@ fun sharePdf(ctx: Context, uri: Uri, title: String) {
         type = "application/pdf"
         putExtra(Intent.EXTRA_STREAM, uri)
         putExtra(Intent.EXTRA_SUBJECT, title)
+        // "Made with Wiz PDF Master" + Play link (Settings switch). Only text next to the file; the PDF is never touched.
+        com.wizlabs.pdfmaster.data.WizLinks.shareText(com.wizlabs.pdfmaster.ui.WizSettings.shareLink, ctx.getString(R.string.share_made_with))
+            ?.let { putExtra(Intent.EXTRA_TEXT, it) }
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
     ctx.startActivity(Intent.createChooser(send, "Share PDF").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
