@@ -3,9 +3,19 @@
 **Scan, sign, fill and fix PDFs — no watermark, no account, no subscription. Your documents stay on your phone.** A Wiz Labs app: document scanner, PDF signer, Fill & Sign, PDF toolkit and fast reader, all processed on-device.
 
 - Package: `com.wizlabs.pdfmaster` · Launcher label: **PDF Master** (full name "Wiz PDF Master" in About) · Play title: *Wiz PDF Master: Scanner & Sign*
-- Version **2.0.1 (14)** (2.0.0 (13) is the release in Play review) · min Android 8.0 (API 26), target API 36
+- Version **2.1.0 (15)** (2.0.1 (14) is live) · min Android 8.0 (API 26), target API 36
 - Kotlin + Jetpack Compose, **Ruby Ink** look (light + dark), Outfit headings, mascot **Paige**, 12 UI languages
 - Permissions: `CAMERA`, `VIBRATE`, `INTERNET`, `ACCESS_NETWORK_STATE` (Google Play services components, in-app update check and, in a later release, ads). **No ads and no ad SDK in this version.**
+
+## What's new in 2.1.0
+- **Compress to a size you choose**: 1 / 2 / 5 MB chips or your own size; up to 6 real passes, the best quality that fits is kept, and the result says the size reached (or that the target is not reachable without unreadable pages)
+- **Back up and restore** the library (documents, folders, favourites, signatures) as one ZIP through the system file picker; restoring never replaces a newer document and needs no permission
+- **Sounds and light vibration** (Paige sound pack) with Sounds, Vibration and Show mascot switches in Settings
+- **Share line** "Made with Wiz PDF Master" + Play link next to a shared PDF (switch in Settings, ON by default; the PDF is never changed)
+- Rate and Send feedback rows, "More Wiz apps" list, wiz-update 1.3 update card and Play in-app review prompt (after a few saved documents)
+- Edge-to-edge without the deprecated bar APIs (own helper, dex-verified), Paige rests when idle, library loads off the main thread, memory-safe image decodes
+- 231 missing UI strings translated into 11 languages (machine translation, Hindi checked by hand)
+- Details and measurements: `store-assets/evidence/` and `SONNET_TO_HAIKU.md`
 
 ## What's new in 2.0.1
 - New text-free store and launcher icon (ink tile, scan brackets, page and signature); launcher label unchanged
