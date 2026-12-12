@@ -1,30 +1,33 @@
-# Haiku release report: ASO rework, Wiz PDF Master 2.0.1 (14)
+# Haiku release report: Wiz PDF Master 2.1.0 (15), 2026-12-12
 
-Date: 2026-11-28. Branch `redesign/wiz-pdf-master-v2.0.0`. Commits: `692a740` (icon, version), `3dc9c3b` (listing).
+## Result
+- Merged `feat/pdf-master-2.1.0` (tip 642d86b) into main with --no-ff: **4f589ff**, pushed.
+- CI "Wiz PDF Master - Production APK and AAB" run 48988329791: success.
+- Play Console: release **15 (2.1.0)** created on Production, staged roll-out **20 %**, all targeted countries. Saved, then sent for review once. Publishing overview shows "Changes in review: 15 (2.1.0) | Start staged rollout at 20%". Status: in review (not live).
+- Store contact email changed to valvetecho77@gmail.com (saved and published 2026-12-12).
 
-## What changed
-- Title (all 12 locales) now starts with `Wiz PDF Master`, 27 to 30 characters. en-US: `Wiz PDF Master: Scanner & Sign` (30).
-- en-US short description (79/80) and full description (1258/4000) rewritten from the verified feature list. Release notes (en-US) rewritten; unverified shortcuts, quick tile and widget removed from all locales' notes.
-- Store and launcher icon: new text-free ink-scan design (`store-assets/icon-512.png`, fastlane `icon.png`, adaptive background/foreground and monochrome XML, static splash). Launcher label is still `PDF Master` (`values/strings.xml`, `app_name`).
-- Feature graphic restyled (`store-assets/feature.html` to `feature-graphic-1024x500.png`).
-- Version 2.0.1 (14); `README.md` changelog; `changelogs/14.txt` for 12 locales.
+## Tests and build
+- `gradle --offline :app:testDebugUnitTest`: 241 tests, 0 failures, 0 errors.
+- `gradle --offline :app:assembleRelease`: BUILD SUCCESSFUL (local build is debug-signed; not uploaded).
+- Release dex (local build): setStatusBarColor, setNavigationBarColor, SYSTEM_UI_FLAG_, FLAG_TRANSLUCENT_, cutout short edges, EdgeToEdge = 0. setDecorFitsSystemWindows = 1 (our WindowCompat call in WizEdgeToEdge.kt; accepted by Opus).
 
-## Evidence
-- Competitor research: 16 search terms read (titles and ratings); full app pages for the top 8 of "pdf scanner". Table and findings in `ASO_NOTES.md` sections 1 to 2.
-- Icon: 3 concepts in `store-assets/icon-concepts-v2/` with `sheet.png` (48/96/192 px, light and dark). Pick: concept A (ink scan), reason in ASO_NOTES section 8.
-- Build: `testDebugUnitTest` 182 tests, 0 failures. `assembleRelease` and `bundleRelease` BUILD SUCCESSFUL. AAB 37,173,149 bytes, signer SHA-256 `4E:2E:EA:81…AE:1F:AC` (matches the Wiz Labs upload key).
-- Merged manifest: versionCode 14, versionName 2.0.1.
+## Signer and AAB
+- CI AAB `Wiz PDF Master (2.1.0).aab`: 37,462,089 bytes, SHA-256 905dfc476cf198ee9bd87c688318e7a76ec4d5d22e506608a21470ad32f168a8.
+- jarsigner: X.509 CN=Wiz Labs, jar verified. CI APK (same run): versionCode 15, versionName 2.1.0, minSdk 26, targetSdk 36.
+- Upload: split into 5 parts (4 x 9,000,000 bytes + 1,462,089), uploaded one per call, joined in page; joined SHA-256 matched.
+- Play parsed the bundle: version 15 (2.1.0), target SDK 36, API 26+.
 
-## Statuses
-- Git: pushed to origin (`6dccdf9..3dc9c3b`).
-- Play Console: **not changed in this pass.** (Update 2026-12-12: 14 (2.0.1) is live at 100 %; 2.1.0 (15) is the next release, see SONNET_TO_HAIKU.md.) Historical text: store listing text, icon, feature graphic and the 14 AAB were not uploaded in that pass.
-- Google review result: not known.
+## Recommendations for release 15 (verbatim, Release dashboard, after send)
+- "1 action recommended": "Improve your app's memory and performance with R8 optimization"
+- Body: "Your R8 configuration could be causing higher memory usage and lower performance. Address the following to improve your app's optimization:" / "Upgrade your Android Gradle plugin to version 9.0 or higher"
+- Edge-to-edge items: **none shown** at this point. Pilot result: no edge-to-edge recommendation for release 15 so far. Re-check after review.
+- Release warning (Preview step, verbatim): "This App Bundle contains native code, and you've not uploaded debug symbols. We recommend you upload a symbol file to make your crashes and ANRs easier to analyze and debug."
 
-## Outstanding
-1. Play Console: remove 13 from review, upload 14 AAB (split upload in `play-uploads-v2/`), update title, short, full and graphics for en-US and the 12 translated listings, re-check Ads = No, Data safety, Camera and target audience, submit. Needs user yes (replaces the pending review).
-2. Screenshots: 8 frame restyles and hi-IN set not recaptured. Old screenshots still in repo.
-3. Competitor research: top 8 for the other 15 terms, and icon and screenshot inspection on competitor pages, not done.
-4. Other 10 locales: full description and release notes not re-translated; titles and short descriptions updated only for the title.
-5. Animated splash (`ic_splash.xml`), shortcut icons, tile and widget art keep the 2.0.0 ruby art.
-6. Icon concept sheet does not include competitor icons (not inspected).
-7. Measurement plan and two experiments are written in `ASO_NOTES.md` sections 9 and 10; no experiment started.
+## Release notes
+- Release name: 15 (2.1.0). Notes for 12 locales from fastlane changelogs/15.txt: en-US, de-DE, es-419, fr-FR, id, pt-BR, tr-TR, vi, ar, bn-BD, hi-IN, ru-RU.
+
+## Open items
+- Production stays at 20 % until review passes. Move to 100 % only after 3 clean days with no new crash/ANR spike (PLAN 13.1).
+- R8 / AGP 9.0 recommendation and debug symbols warning go to the 2.2.0 backlog (accepted debt in OPUS_REVIEW.md).
+- Edge-to-edge pilot: no item shown yet; re-check after review.
+- `blazewizofficial` still appears in docs HAIKU_COPY_PASTE_PROMPT.md and store-assets/PRE_PUBLISH_CHECK.md (not in app code or privacy policy).
