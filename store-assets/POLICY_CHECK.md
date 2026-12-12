@@ -14,5 +14,5 @@ Markers: PASS / FAIL / NOT DONE / NOT TESTED / N/A
 | Permissions unchanged (CAMERA, VIBRATE, INTERNET, ACCESS_NETWORK_STATE) | Manifest diff vs 14 = none | PASS |
 | Ads | `ENABLED=false`, no ad SDK, no AD_ID | PASS |
 | Listing claims | Listing not touched (S8/S9 N/A); changelog 15.txt has no "best/secure/private/offline/faster" claims | PASS |
-| Update card text "Smoother and faster" (wiz-update master string, not this app) | Metadata/claims: unmeasured "faster" wording lives in the shared kit | NOT DONE: Opus to reword in the master |
+| Update card text (wiz-update master string) | Metadata/claims: Opus reworded to "New fixes and features. Takes a few seconds." in the master and this app (2026-12-12) | PASS |
 | Data safety / privacy policy | Policy updated (backup, feedback, share line, contact); Data safety answers unchanged (no new data collected or shared); Play Pages copy of the policy must be republished | NOT DONE: Haiku/Opus publish the Pages copy |

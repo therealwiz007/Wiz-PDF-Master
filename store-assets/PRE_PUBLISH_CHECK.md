@@ -29,7 +29,7 @@ Every check in publish order. Rules live in `WIZAPPS_PLAN.md` (section in bracke
 - Offline tests + release build green (counts); R8 + shrink; baseline profile updated; `reportFullyDrawn()`.
   **PASS**: 241 tests / 0 failed, assembleRelease + bundleRelease green, R8 + shrinkResources on; NOT DONE: measured baseline profile; NOT DONE: reportFullyDrawn() is not called anywhere
 - No dependency outside the offline cache (or justified); no icons-extended, Lottie, Rive; AAB <10 MB or reason.
-  **FAIL**: material-icons-extended kept (R8 strips unused icons; replacement NOT DONE); AAB 37.5 MB (>10 MB: OpenCV 9.1 MB + ML Kit OCR 5.8 MB per arm64 download); only new dependency is com.google.android.play:review:2.0.2 (offline cache)
+  NOT DONE (accepted by Opus 2026-12-12, planned 2.2.0 with the OpenCV/ML Kit size work): material-icons-extended kept (R8 strips unused icons; replacement NOT DONE); AAB 37.5 MB (>10 MB: OpenCV 9.1 MB + ML Kit OCR 5.8 MB per arm64 download); only new dependency is com.google.android.play:review:2.0.2 (offline cache)
 - CI AAB signed `CN=Wiz Labs` with the right key (Mock GPS its own); versionCode inside matches; never debug-signed.
   **NOT DONE**: signing/CI is the Haiku step; the local release APK/AAB is debug-signed and must never go to Play
 

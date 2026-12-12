@@ -5,7 +5,7 @@ final class UpdateStrings {
     private UpdateStrings() {}
 
     static final String TITLE = "New version ready";
-    static final String BODY = "Smoother and faster. Takes a few seconds.";
+    static final String BODY = "New fixes and features. Takes a few seconds.";
     static final String UPDATE = "Update";
     static final String LATER = "Later";
     static final String BAR = "Update ready. Restart to finish.";
