@@ -85,6 +85,7 @@ class Nav {
 
 class MainActivity : ComponentActivity() {
     private val nav = Nav()
+    private var update: com.wizlabs.update.WizUpdate? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -97,7 +98,16 @@ class MainActivity : ComponentActivity() {
                 AppRoot(nav)
             }
         }
+        // Play update card (flexible, Home only, English) after the content is set.
+        update = createWizUpdate(this)
+        PdfUi.hideCard = { update?.hideCard() }
+        // A PDF the user just made is the success moment for the rating prompt (Play decides whether it shows).
+        androidx.lifecycle.lifecycleScope.launch { WizMoments.saved.collect { SaveMoment.report(this@MainActivity) } }
     }
+
+    override fun onResume() { super.onResume(); update?.onResume() }
+    override fun onPause() { update?.onPause(); super.onPause() }
+    override fun onDestroy() { PdfUi.hideCard = null; update?.onDestroy(); update = null; super.onDestroy() }
 
     /** Edge-to-edge without any API on Play's deprecated list (see WizEdgeToEdge). */
     private fun applyBars() = WizEdgeToEdge.apply(this, com.wizlabs.pdfmaster.ui.theme.ThemePref.darkNow)

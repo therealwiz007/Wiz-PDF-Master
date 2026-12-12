@@ -74,7 +74,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -147,7 +149,8 @@ fun HomeScreen(nav: Nav) {
     var moveDialog by remember { mutableStateOf<Pair<Doc, Boolean>?>(null) }   // doc, copy?
     val listState = rememberLazyListState()
     val intro = rememberIntro()
-    var updateCard by remember { mutableStateOf(false) }
+    // Tell the update card when Home is calm (it shows on Home only, never over a task or the multi-select bar).
+    DisposableEffect(Unit) { PdfUi.onHome = true; onDispose { PdfUi.onHome = false; PdfUi.fabVisible = false; PdfUi.hideCard?.invoke() } }
     var defaultCard by remember { mutableStateOf(false) }
     val starter = rememberScanStarter(nav)
     // Batch rename: long-press a scan to start picking several.
@@ -185,7 +188,7 @@ fun HomeScreen(nav: Nav) {
         if (uri != null && d != null) {
             scope.launch {
                 val ok = withContext(Dispatchers.IO) { copyDocTo(ctx, d, uri) }
-                toast(ctx, if (ok) "Saved to device" else "Couldn't save the file")
+                if (ok) WizMoments.pdfSaved(); toast(ctx, if (ok) "Saved to device" else "Couldn't save the file")
             }
         }
         exportDoc = null
@@ -211,6 +214,7 @@ fun HomeScreen(nav: Nav) {
     val shownDocs = remember(docs, index, filter, sort, q) { index.view(docs, filter, sort, q) }
     val shownRecents = remember(recents, q) { if (q.isEmpty()) recents else recents.filter { it.name.contains(q, true) } }
     val showFab by remember { derivedStateOf { listState.firstVisibleItemIndex > 2 } }
+    SideEffect { PdfUi.homeBusy = picked.isNotEmpty() || defaultCard || importing != null; PdfUi.fabVisible = showFab && picked.isEmpty() }
     val docIds = remember(docs) { docs.map { it.id } }
     // The chosen folder may have been deleted.
     LaunchedEffect(index.folders) { (filter as? LibraryFilter.InFolder)?.let { f -> if (index.folders.none { it.id == f.folderId }) filter = LibraryFilter.All } }
@@ -385,7 +389,7 @@ fun HomeScreen(nav: Nav) {
                     )
                     // Ad slot (plan 3.10): after the 3rd document, only with 3+ documents, never while
                     // the update card shows or a search is on. Renders nothing while ads are off.
-                    if (i == AdsSetup.NATIVE_AFTER_ROW - 1 && shownDocs.size >= AdsSetup.NATIVE_MIN_DOCS && !updateCard && !defaultCard && q.isEmpty())
+                    if (i == AdsSetup.NATIVE_AFTER_ROW - 1 && shownDocs.size >= AdsSetup.NATIVE_MIN_DOCS && !defaultCard && q.isEmpty())
                         com.wizlabs.ads.compose.WizNativeAdCard(AdsSetup.HOME, AdsSetup.palette, Modifier.padding(vertical = 4.dp))
                 }
             } else {
@@ -413,7 +417,7 @@ fun HomeScreen(nav: Nav) {
             visible = showFab && picked.isEmpty(),
             enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut(),
             modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(20.dp)
-                .padding(bottom = if (updateCard || defaultCard) 64.dp else 0.dp)
+                .padding(bottom = if (defaultCard) 64.dp else 0.dp)
         ) {
             ExtendedFloatingActionButton(
                 onClick = { starter.scan() },
@@ -440,15 +444,11 @@ fun HomeScreen(nav: Nav) {
             }
         }
 
-        // Home only: a slim, dismissible note when the Play Store has a newer version.
-        UpdateCard(
-            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 14.dp, vertical = 10.dp),
-            onVisible = { updateCard = it }
-        )
-        // One card at a time: the update card wins; this one asks to be the PDF app (once per version).
+        // The Play update card is a view overlay (com.wizlabs.update); it only shows while Home is calm (PdfUi).
+        // One card at a time: this one asks to be the PDF app (once per version) unless the update card showed.
         DefaultAppCard(
             Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 14.dp, vertical = 10.dp),
-            hidden = updateCard || picked.isNotEmpty(),
+            hidden = picked.isNotEmpty() || com.wizlabs.update.WizUpdate.wasShownThisProcess(),
             onVisible = { defaultCard = it }
         )
     }

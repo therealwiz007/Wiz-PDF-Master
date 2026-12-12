@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 2.1.0: support rows, sound and touch, mascot, share, family, backup, compress target. Translations: tools/i18n/wiz_i18n.py -->
+    <string name="set_support">Help and feedback</string>
+    <string name="rate_app">Rate Wiz PDF Master</string>
+    <string name="rate_app_sub">Opens Google Play</string>
+    <string name="send_feedback">Send feedback</string>
+    <string name="send_feedback_sub">Opens your mail app</string>
+    <string name="feedback_copied">No mail app found. Address copied: %1$s</string>
+</resources>

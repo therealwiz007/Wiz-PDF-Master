@@ -158,16 +158,18 @@ object Library {
             src.copyTo(fileOf(ctx, id)); thumbOf(ctx, d.id).takeIf { it.exists() }?.copyTo(thumbOf(ctx, id))
             val now = System.currentTimeMillis()
             val copy = d.copy(id = id, name = d.name + suffix, created = now, modified = now)
-            add(copy); updateIndex { it.copyTo(d.id, id, folderId) }
+            add(copy, announce = false); updateIndex { it.copyTo(d.id, id, folderId) }
             copy
         }.getOrNull()
     }
 
     fun newId(): String = UUID.randomUUID().toString().replace("-", "").take(16)
 
-    fun add(doc: Doc) {
+    /** [announce] = false for copies and restores: only a PDF the user just made counts as a success moment. */
+    fun add(doc: Doc, announce: Boolean = true) {
         _docs.value = listOf(doc) + _docs.value.filter { it.id != doc.id }
         save()
+        if (announce) WizMoments.pdfSaved()
     }
 
     fun rename(id: String, name: String) {

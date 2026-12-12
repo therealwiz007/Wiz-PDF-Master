@@ -50,7 +50,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     androidResources { generateLocaleConfig = true }
 
     packaging {
@@ -108,6 +108,8 @@ dependencies {
 
     // Asks the Play Store app (over IPC, no network permission) whether a newer version exists.
     implementation("com.google.android.play:app-update-ktx:2.1.0")
+    // In-App Review (Java artifact, used by com.wizlabs.update.WizReview; Play shows its own sheet).
+    implementation("com.google.android.play:review:2.0.2")
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation(composeBom)

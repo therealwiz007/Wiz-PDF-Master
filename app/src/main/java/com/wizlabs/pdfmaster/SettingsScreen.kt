@@ -1,6 +1,7 @@
 package com.wizlabs.pdfmaster
 
 import com.wizlabs.pdfmaster.ui.theme.ThemePref
+import com.wizlabs.pdfmaster.data.WizLinks
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import android.webkit.WebView
@@ -167,6 +168,12 @@ fun SettingsScreen(nav: Nav) {
                     }
                 }
             }
+            SectionHeader(stringResource(R.string.set_support))
+            Card(Modifier.rise(intro, 5)) {
+                LinkRow(stringResource(R.string.rate_app), stringResource(R.string.rate_app_sub)) { openPlayPage(ctx, WizLinks.PACKAGE) }
+                Spacer(Modifier.height(10.dp))
+                LinkRow(stringResource(R.string.send_feedback), stringResource(R.string.send_feedback_sub)) { sendFeedback(ctx) }
+            }
             SectionHeader("About")
             Card(Modifier.rise(intro, 5)) {
                 Text(stringResource(R.string.app_full_name) + " $version", style = MaterialTheme.typography.titleSmall)
@@ -208,6 +215,20 @@ fun SettingsScreen(nav: Nav) {
 private fun Card(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Surface(color = WizPanel, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, WizLine), modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) { content() }
+    }
+}
+
+/** A tappable row inside a card: title, one quiet line, chevron. At least 48 dp tall. */
+@Composable
+private fun LinkRow(title: String, body: String, onClick: () -> Unit) {
+    Surface(onClick = onClick, color = WizPanelHi, contentColor = WizText, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().pressScale(0.98f)) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleSmall)
+                Text(body, style = MaterialTheme.typography.bodySmall, color = WizMuted)
+            }
+            Icon(Icons.Outlined.ChevronRight, null, tint = WizMuted)
+        }
     }
 }
 
