@@ -97,10 +97,13 @@ object SignatureStore {
         save()
     }
 
-    /** Decode a signature, long side ≤ [maxSide] (0 = full size). */
+    /** Stamping uses "full size"; a signature is never drawn larger than a page, so 2400 px is more than enough. */
+    private const val FULL_SIDE = 2400
+
+    /** Decode a signature, long side ≤ [maxSide] (0 = up to 2400 px). */
     fun decode(ctx: Context, id: String, maxSide: Int = 0): Bitmap? {
         val f = fileOf(ctx, id)
         if (!f.exists()) return null
-        return if (maxSide <= 0) android.graphics.BitmapFactory.decodeFile(f.path) else ScanEngine.decodeFile(f, maxSide)
+        return if (maxSide <= 0) com.wizlabs.pdfmaster.data.Sampling.decode(f, FULL_SIDE) else ScanEngine.decodeFile(f, maxSide)
     }
 }

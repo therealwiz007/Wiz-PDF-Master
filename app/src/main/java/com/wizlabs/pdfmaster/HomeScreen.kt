@@ -134,6 +134,7 @@ fun HomeScreen(nav: Nav) {
     val docs by Library.docs.collectAsState()
     val recents by Library.recents.collectAsState()
     val index by Library.index.collectAsState()
+    val libLoaded by Library.loaded.collectAsState()
     var filter by remember { mutableStateOf<LibraryFilter>(LibraryFilter.All) }
     var sort by rememberSaveable { mutableStateOf(SortKey.DATE) }
     var showOpened by rememberSaveable { mutableStateOf(false) }
@@ -340,7 +341,9 @@ fun HomeScreen(nav: Nav) {
             }
 
             if (!showOpened) {
-                if (shownDocs.isEmpty()) item(key = "empty-docs") {
+                // Library still being read (off the main thread): skeleton rows, never a flash of the empty state.
+                if (!libLoaded) items(3, key = { "skel$it" }) { SkeletonRow() }
+                else if (shownDocs.isEmpty()) item(key = "empty-docs") {
                     val isAll = filter == LibraryFilter.All
                     EmptyState(
                         Modifier.rise(intro, 5),
@@ -359,7 +362,7 @@ fun HomeScreen(nav: Nav) {
                         }
                     )
                 }
-                itemsIndexed(shownDocs, key = { _, it -> it.id }) { i, d ->
+                if (libLoaded) itemsIndexed(shownDocs, key = { _, it -> it.id }) { i, d ->
                     val meta = index.metaOf(d.id)
                     DocRow(
                         d,
@@ -672,7 +675,7 @@ fun MenuItem(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector
 /** First-page thumbnail for a PDF from another app, cached on disk. */
 private fun recentThumb(ctx: Context, uri: String): Bitmap? = runCatching {
     val f = File(ctx.cacheDir, "rthumbs/${uri.hashCode()}.jpg")
-    if (f.exists()) return@runCatching android.graphics.BitmapFactory.decodeFile(f.path)
+    if (f.exists()) return@runCatching com.wizlabs.pdfmaster.data.Sampling.decode(f, 480)
     ctx.contentResolver.openFileDescriptor(Uri.parse(uri), "r")?.use { pfd ->
         PdfRenderer(pfd).use { r ->
             if (r.pageCount == 0) return@use null
@@ -738,6 +741,24 @@ fun SlimTile(icon: androidx.compose.ui.graphics.vector.ImageVector, title: Strin
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = WizMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = WizMuted)
+        }
+    }
+}
+
+/** Placeholder row while the library loads: same height as a document row, quiet fill, no animation. */
+@Composable
+private fun SkeletonRow() {
+    Surface(
+        shape = RoundedCornerShape(18.dp), color = WizPanel, border = BorderStroke(1.dp, WizLine),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp).height(76.dp)
+    ) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(width = 40.dp, height = 52.dp).clip(RoundedCornerShape(8.dp)).background(WizPanelHi))
+            Spacer(Modifier.width(14.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.size(width = 150.dp, height = 12.dp).clip(RoundedCornerShape(6.dp)).background(WizPanelHi))
+                Box(Modifier.size(width = 90.dp, height = 10.dp).clip(RoundedCornerShape(5.dp)).background(WizPanelHi))
+            }
         }
     }
 }

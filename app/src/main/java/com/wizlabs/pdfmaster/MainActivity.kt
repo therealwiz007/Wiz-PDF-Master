@@ -12,10 +12,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -89,8 +87,8 @@ class MainActivity : ComponentActivity() {
     private val nav = Nav()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        applyBars()
         super.onCreate(savedInstanceState)
+        applyBars()
         if (savedInstanceState == null) handleIntent(intent)
         setContent {
             WizTheme {
@@ -101,14 +99,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Transparent bars (edge-to-edge); icon colour follows the effective theme, not just the system's. */
-    private fun applyBars() {
-        val detect: (android.content.res.Resources) -> Boolean = { com.wizlabs.pdfmaster.ui.theme.ThemePref.darkNow }
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT, detect),
-            navigationBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT, detect)
-        )
-    }
+    /** Edge-to-edge without any API on Play's deprecated list (see WizEdgeToEdge). */
+    private fun applyBars() = WizEdgeToEdge.apply(this, com.wizlabs.pdfmaster.ui.theme.ThemePref.darkNow)
 
     override fun onStart() {
         super.onStart()
@@ -167,11 +159,14 @@ class MainActivity : ComponentActivity() {
     /** A PDF pinned to the phone's home screen was tapped. */
     private fun openFromShortcut(ref: PdfRef) {
         when (ref) {
-            is PdfRef.Local -> {
+            is PdfRef.Local -> App.appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                Library.awaitLoaded()           // the library is read off the main thread at start-up
                 val doc = Library.doc(ref.docId)
-                if (doc == null) { toast(this, "This document was deleted"); return }
-                nav.popTo(Screen.Home)
-                nav.push(Screen.Viewer(PdfRef.Local(doc.id, doc.name)))
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                    if (doc == null) { toast(this@MainActivity, "This document was deleted"); return@withContext }
+                    nav.popTo(Screen.Home)
+                    nav.push(Screen.Viewer(PdfRef.Local(doc.id, doc.name)))
+                }
             }
             is PdfRef.External -> {
                 Library.touchRecent(this, ref.uri)
