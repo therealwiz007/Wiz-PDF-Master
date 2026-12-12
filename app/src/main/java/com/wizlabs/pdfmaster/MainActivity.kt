@@ -12,10 +12,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -26,11 +24,13 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.Modifier
 import androidx.core.content.FileProvider
 import java.io.File
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 sealed interface Screen {
@@ -87,37 +87,49 @@ class Nav {
 
 class MainActivity : ComponentActivity() {
     private val nav = Nav()
+    private var update: com.wizlabs.update.WizUpdate? = null
+    private val uiScope = kotlinx.coroutines.MainScope()
+    private val feel by lazy { com.wizlabs.pdfmaster.ui.WizFeel(this) { window.decorView } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        applyBars()
         super.onCreate(savedInstanceState)
+        applyBars()
         if (savedInstanceState == null) handleIntent(intent)
         setContent {
             WizTheme {
                 val dark = com.wizlabs.pdfmaster.ui.theme.Ruby.dark
                 androidx.compose.runtime.SideEffect { applyBars() }   // bar icon colours follow the in-app theme
-                AppRoot(nav)
+                val motion = rememberMotionOn()
+                LaunchedEffect(motion) { feel.reduceMotion = !motion }
+                CompositionLocalProvider(com.wizlabs.pdfmaster.ui.LocalWizFeel provides feel) { AppRoot(nav) }
+            }
+        }
+        // Play update card (flexible, Home only, English) after the content is set.
+        update = createWizUpdate(this)
+        PdfUi.hideCard = { update?.hideCard() }
+        // A PDF the user just made is the success moment for the rating prompt (Play decides whether it shows).
+        com.wizlabs.pdfmaster.ui.WizFeel.current = feel
+        uiScope.launch {
+            WizMoments.saved.collect { name ->
+                feel.play(com.wizlabs.pdfmaster.engine.Slot.PDF_SAVED)
+                if (name != null) com.wizlabs.pdfmaster.ui.mascot.PaigeBus.post(com.wizlabs.pdfmaster.engine.PaigeEvent.ScanSaved(name))
+                SaveMoment.report(this@MainActivity)
             }
         }
     }
 
-    /** Transparent bars (edge-to-edge); icon colour follows the effective theme, not just the system's. */
-    private fun applyBars() {
-        val detect: (android.content.res.Resources) -> Boolean = { com.wizlabs.pdfmaster.ui.theme.ThemePref.darkNow }
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT, detect),
-            navigationBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT, detect)
-        )
-    }
+    override fun onResume() { super.onResume(); update?.onResume() }
+    override fun onPause() { update?.onPause(); super.onPause() }
+    /** The sound pool lives only while the app is visible. */
+    override fun onStop() { feel.release(); com.wizlabs.ads.WizAds.onActivityStop(); super.onStop() }
+    override fun onDestroy() { uiScope.cancel(); com.wizlabs.pdfmaster.ui.WizFeel.current = null; PdfUi.hideCard = null; update?.onDestroy(); update = null; super.onDestroy() }
+
+    /** Edge-to-edge without any API on Play's deprecated list (see WizEdgeToEdge). */
+    private fun applyBars() = WizEdgeToEdge.apply(this, com.wizlabs.pdfmaster.ui.theme.ThemePref.darkNow)
 
     override fun onStart() {
         super.onStart()
         com.wizlabs.ads.WizAds.onActivityStart(this)   // session count only; no SDK in this build
-    }
-
-    override fun onStop() {
-        com.wizlabs.ads.WizAds.onActivityStop()
-        super.onStop()
     }
 
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
@@ -167,11 +179,14 @@ class MainActivity : ComponentActivity() {
     /** A PDF pinned to the phone's home screen was tapped. */
     private fun openFromShortcut(ref: PdfRef) {
         when (ref) {
-            is PdfRef.Local -> {
+            is PdfRef.Local -> App.appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                Library.awaitLoaded()           // the library is read off the main thread at start-up
                 val doc = Library.doc(ref.docId)
-                if (doc == null) { toast(this, "This document was deleted"); return }
-                nav.popTo(Screen.Home)
-                nav.push(Screen.Viewer(PdfRef.Local(doc.id, doc.name)))
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                    if (doc == null) { toast(this@MainActivity, "This document was deleted"); return@withContext }
+                    nav.popTo(Screen.Home)
+                    nav.push(Screen.Viewer(PdfRef.Local(doc.id, doc.name)))
+                }
             }
             is PdfRef.External -> {
                 Library.touchRecent(this, ref.uri)
@@ -208,7 +223,8 @@ fun AppRoot(nav: Nav) {
     CompositionLocalProvider(LocalBackPeek provides peek) {
     WizBackHandler(nav.current.toString(), enabled = nav.stack.size > 1) { nav.pop() }
     // Surface sets the default text/icon colour for every screen (otherwise plain Text is black).
-    androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = WizBg, contentColor = WizText) {
+    // imePadding: with edge-to-edge the window no longer resizes for the keyboard (target 35+), so the root lifts content above it.
+    androidx.compose.material3.Surface(Modifier.fillMaxSize().imePadding(), color = WizBg, contentColor = WizText) {
         AnimatedContent(
             targetState = nav.current,
             transitionSpec = {
@@ -266,6 +282,9 @@ fun sharePdf(ctx: Context, uri: Uri, title: String) {
         type = "application/pdf"
         putExtra(Intent.EXTRA_STREAM, uri)
         putExtra(Intent.EXTRA_SUBJECT, title)
+        // "Made with Wiz PDF Master" + Play link (Settings switch). Only text next to the file; the PDF is never touched.
+        com.wizlabs.pdfmaster.data.WizLinks.shareText(com.wizlabs.pdfmaster.ui.WizSettings.shareLink, ctx.getString(R.string.share_made_with))
+            ?.let { putExtra(Intent.EXTRA_TEXT, it) }
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
     ctx.startActivity(Intent.createChooser(send, "Share PDF").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

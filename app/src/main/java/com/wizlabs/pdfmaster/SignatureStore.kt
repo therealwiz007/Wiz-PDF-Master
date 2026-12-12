@@ -80,6 +80,20 @@ object SignatureStore {
 
     fun get(id: String) = _items.value.firstOrNull { it.id == id }
 
+    /** All signatures with their files (for a backup). */
+    fun snapshot(ctx: Context): List<Pair<SavedSignature, File>> { ensureLoaded(ctx); return _items.value.map { it to fileOf(ctx, it.id) } }
+
+    /** Restore: adds a signature that is not here yet (never overwrites); returns true when added. */
+    @Synchronized
+    fun restore(ctx: Context, sig: SavedSignature, file: File): Boolean {
+        ensureLoaded(ctx)
+        if (_items.value.any { it.id == sig.id }) return false
+        file.copyTo(fileOf(ctx, sig.id), overwrite = true)
+        _items.value = (_items.value + sig).sortedByDescending { it.used }
+        save()
+        return true
+    }
+
     fun update(sig: SavedSignature) {
         _items.value = _items.value.map { if (it.id == sig.id) sig else it }
         save()
@@ -97,10 +111,13 @@ object SignatureStore {
         save()
     }
 
-    /** Decode a signature, long side ≤ [maxSide] (0 = full size). */
+    /** Stamping uses "full size"; a signature is never drawn larger than a page, so 2400 px is more than enough. */
+    private const val FULL_SIDE = 2400
+
+    /** Decode a signature, long side ≤ [maxSide] (0 = up to 2400 px). */
     fun decode(ctx: Context, id: String, maxSide: Int = 0): Bitmap? {
         val f = fileOf(ctx, id)
         if (!f.exists()) return null
-        return if (maxSide <= 0) android.graphics.BitmapFactory.decodeFile(f.path) else ScanEngine.decodeFile(f, maxSide)
+        return if (maxSide <= 0) com.wizlabs.pdfmaster.data.Sampling.decode(f, FULL_SIDE) else ScanEngine.decodeFile(f, maxSide)
     }
 }

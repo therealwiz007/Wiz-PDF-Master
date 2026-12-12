@@ -26,9 +26,14 @@ class App : Application() {
             ScanEngine.ready = OpenCVLoader.initLocal()
             PDFBoxResourceLoader.init(this@App)
         }
-        Prefs.migrate(this)
+        Library.init(this)
         com.wizlabs.ads.WizAds.install(this, AdsSetup.config())   // cheap: no SDK, no network
-        Library.load(this)
+        // Disk work (prefs migration, library JSON) runs off the main thread; Home shows skeleton rows until it is done.
+        appScope.launch(Dispatchers.IO) {
+            com.wizlabs.pdfmaster.ui.WizSettings.load(this@App)
+            Prefs.migrate(this@App)
+            Library.load(this@App)
+        }
         ScanSession.init(this)
         appScope.launch(Dispatchers.IO) { com.wizlabs.pdfmaster.edit.FillAssets.sweep(this@App) }   // drop old Fill & Sign helper images
     }
@@ -73,7 +78,23 @@ object Library {
     fun fileOf(ctx: Context, id: String) = File(docsDir(ctx), "$id.pdf")
     fun thumbOf(ctx: Context, id: String) = File(thumbsDir(ctx), "$id.jpg")
 
+    private val _loaded = MutableStateFlow(false)
+    /** False until library.json and the folder index have been read (skeleton rows instead of the empty state). */
+    val loaded: StateFlow<Boolean> = _loaded
+
+    /** Cheap, main thread: only fixes the storage root. */
+    fun init(ctx: Context) { root = ctx.filesDir }
+
+    /** Reads library.json + the index; call off the main thread. Sets [loaded] when done (also when there is nothing to read). */
     fun load(ctx: Context) {
+        try { loadNow(ctx) } finally { _loaded.value = true; latch.countDown() }
+    }
+
+    private val latch = java.util.concurrent.CountDownLatch(1)
+    /** Blocks (max 5 s) until [load] finished; a no-op afterwards. Never call it from the first frame of the UI. */
+    fun awaitLoaded() { if (!_loaded.value) runCatching { latch.await(5, java.util.concurrent.TimeUnit.SECONDS) } }
+
+    private fun loadNow(ctx: Context) {
         root = ctx.filesDir
         File(root, "library_index.txt").takeIf { it.exists() }?.let { _index.value = com.wizlabs.pdfmaster.data.LibraryIndex.decode(runCatching { it.readText() }.getOrNull()) }
         val f = File(root, "library.json")
@@ -98,6 +119,7 @@ object Library {
 
     @Synchronized
     private fun save() {
+        awaitLoaded()    // never write the (still empty) lists over the real library.json
         val o = JSONObject()
         o.put("docs", JSONArray().apply {
             _docs.value.forEach { d ->
@@ -118,6 +140,7 @@ object Library {
 
     @Synchronized
     private fun saveIndex() {
+        awaitLoaded()
         val tmp = File(root, "library_index.txt.tmp")
         tmp.writeText(_index.value.encode())
         tmp.renameTo(File(root, "library_index.txt"))
@@ -136,16 +159,18 @@ object Library {
             src.copyTo(fileOf(ctx, id)); thumbOf(ctx, d.id).takeIf { it.exists() }?.copyTo(thumbOf(ctx, id))
             val now = System.currentTimeMillis()
             val copy = d.copy(id = id, name = d.name + suffix, created = now, modified = now)
-            add(copy); updateIndex { it.copyTo(d.id, id, folderId) }
+            add(copy, announce = false); updateIndex { it.copyTo(d.id, id, folderId) }
             copy
         }.getOrNull()
     }
 
     fun newId(): String = UUID.randomUUID().toString().replace("-", "").take(16)
 
-    fun add(doc: Doc) {
+    /** [announce] = false for copies and restores: only a PDF the user just made counts as a success moment. */
+    fun add(doc: Doc, announce: Boolean = true) {
         _docs.value = listOf(doc) + _docs.value.filter { it.id != doc.id }
         save()
+        if (announce) WizMoments.pdfSaved(doc.name)
     }
 
     fun rename(id: String, name: String) {
@@ -183,9 +208,12 @@ object Library {
 
     fun doc(id: String) = _docs.value.firstOrNull { it.id == id }
 
+    /** Thumbnails are shown at most ~110 dp wide; 480 px covers xxxhdpi with room to spare. */
+    private const val THUMB_SIDE = 480
+
     fun thumbnail(ctx: Context, id: String): Bitmap? {
         val f = thumbOf(ctx, id)
-        return if (f.exists()) BitmapFactory.decodeFile(f.path) else null
+        return if (f.exists()) com.wizlabs.pdfmaster.data.Sampling.decode(f, THUMB_SIDE) else null
     }
 }
 

@@ -276,7 +276,7 @@ fun ReviewScreen(nav: Nav) {
                     nav.push(Screen.Viewer(PdfRef.Local(doc.id, doc.name)))
                     toast(ctx, if (doc.searchable) "Saved — text is searchable" else "Saved")
                 }.onFailure {
-                    if (it !is kotlinx.coroutines.CancellationException) toast(ctx, "Couldn't save: ${it.message}")
+                    if (it !is kotlinx.coroutines.CancellationException) { com.wizlabs.pdfmaster.ui.WizFeel.current?.play(com.wizlabs.pdfmaster.engine.Slot.ERROR); toast(ctx, "Couldn't save: ${it.message}") }
                 }
             }
         }

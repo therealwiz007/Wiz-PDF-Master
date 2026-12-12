@@ -17,7 +17,7 @@ Date: 2026-11-28. Branch `redesign/wiz-pdf-master-v2.0.0`. Commits: `692a740` (i
 
 ## Statuses
 - Git: pushed to origin (`6dccdf9..3dc9c3b`).
-- Play Console: **not changed in this pass.** Store listing text, icon, feature graphic and the 14 AAB are not uploaded. The 2.0.0 (13) release is in review (it was submitted for rollout earlier). Replacing it needs an explicit yes, see outstanding items.
+- Play Console: **not changed in this pass.** (Update 2026-12-12: 14 (2.0.1) is live at 100 %; 2.1.0 (15) is the next release, see SONNET_TO_HAIKU.md.) Historical text: store listing text, icon, feature graphic and the 14 AAB were not uploaded in that pass.
 - Google review result: not known.
 
 ## Outstanding

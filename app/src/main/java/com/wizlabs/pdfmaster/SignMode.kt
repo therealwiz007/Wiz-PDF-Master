@@ -160,6 +160,7 @@ class SignSession(val src: PdfSource) {
         p.w = w; p.cx = u.coerceIn(0f, 1f); p.cy = v.coerceIn(0f, 1f); p.rot = like?.rot ?: 0f
         placements += p
         selected = p
+        com.wizlabs.pdfmaster.ui.WizFeel.current?.play(com.wizlabs.pdfmaster.engine.Slot.SIGNATURE_PLACED)
         scope.launch { if (motion) p.pop.animateTo(1f, tween(260)) else p.pop.snapTo(1f) }
     }
 

@@ -1,45 +1,31 @@
-# STATUS: PDF Master 2.0.0 (13)
+# STATUS: PDF Master 2.1.0 (15)
 
-Branch `redesign/wiz-pdf-master-v2.0.0` (from `main` @ `27f9290`). Implementation by Claude Sonnet 5.5 on 2026-11-28.
+Branch `feat/pdf-master-2.1.0` (from `main` @ `421b5aa`). Implementation by Claude Sonnet 5.5, 2026-12-12. Play state: 2.0.1 (14) is live at 100 %; 2.1.0 (15) is built and tested here, **not uploaded** (Haiku step). Earlier STATUS text (2.0.0) is in git history.
 
-## Drift from the handoff (found by inspecting the repo)
-- Repo state matched the handoff: `main` @ `27f9290`, clean tree, version 1.5.2 (12). `feature/roadmap-stages` is merged.
-- `wiz-ads` was already SDK-free **0.1** in the repo (no AdMob/UMP dependency, no AD_ID). Re-synced to **0.3 `--no-sdk`** (stubs). `grep com.google.android.(libraries.ads|ump)` = 0.
-- `enableEdgeToEdge` was already called in `MainActivity` (the only activity); deprecated bar API grep = 0 before and after. The system-bar icon colour now follows the in-app theme.
-- The app already had its own update popup (`UpdatePrompt.kt`, FLEXIBLE, dismissible); kept as is (not replaced by `wiz-update/sync.sh`, see decisions).
-- Baseline before any change: `testDebugUnitTest assembleDebug` PASS, **119 unit tests**.
-- CI workflow uses `KEYSTORE_BASE64` (decoded to a file) plus `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`; not touched.
-- README was outdated (said INTERNET is stripped): rewritten.
+## Install-version log (dumpsys, API 35 emulator)
+- baseline 14: `versionCode=14 versionName=2.0.1 lastUpdateTime=2026-12-12 15:33:56`
+- work builds: `versionCode=15 versionName=2.1.0 lastUpdateTime=2026-12-12 16:12:25` (debug, no largeHeap), `16:31:28` (release, legacy packaging off), `16:36:52` / `16:38:10` (debug, ime fix), final release `2026-12-12 20:15:24`
+
+## Results (details: store-assets/evidence/measurements-2.1.0.md, edge-to-edge.md)
+- Tests 182 -> 241, 0 failed. Edge-to-edge release dex: deprecated bar-colour and cutout callers 0 (was 6), no EdgeToEdge classes.
+- Idle CPU on Home 5.3 % -> 0.0 %. Cold start median 562 -> 552 ms (noise). Download arm64 20.36 -> 20.53 MB; install size ~56.6 -> ~42.4 MB. `largeHeap` removed (stress passed on a 192 MB heap).
 
 ## Decisions taken (no questions asked)
-1. **Icon**: 3 SVG concepts in `store-assets/icon-concepts/`; picked A (page + beam + swoosh): reads at 48 px, two shapes + one accent, differs from rivals' camera/frame glyphs. Text-free (no letters, no W).
-2. **Splash**: Android 12+ `windowSplashScreenAnimatedIcon` with an AVD (beam sweeps once, 500 ms). The "PDF Master" wordmark under the splash icon is **NOT DONE**: Android 13+ ignores the branding image and a text-in-drawable would need glyph paths; the wordmark lives on Home, onboarding-free screens and the store art.
-3. **Fill & Sign / Add text implementation**: marks (text, date, tick, cross, initials, saved details) are rendered to transparent images (`edit/FillAssets.kt`) and ride the existing signature pipeline (move / resize / rotate / copy to all pages / stamping with PDFBox). So the marks are **flattened images, not PDF text**, and work for every script (Android renders the glyphs). This replaces the handoff's "PDFBox text with embedded Noto Devanagari subset", which would have cost font size and covered fewer scripts. Originals are never modified; a "(signed)" copy is saved.
-4. **Fill & Sign toolbar** is a scrolling chip row in the sign bottom bar (Text, Date, Tick, Cross, Initials, My details, Signature) rather than a separate toolbar; "Edit" appears for text and date marks (date uses the Material date picker).
-5. **Folders (N2)**: local tab-separated index `filesDir/library_index.txt` (pure Kotlin, tested); old documents are simply in "All". Folder chips on Home; long-press a folder chip to rename or delete. "Opened PDFs" (recents) is a chip.
-6. **Quick action "Fill form"** opens the PDF in the viewer already in Fill & Sign mode (not the AcroForm screen, which stays under Tools > Fill a form).
-7. **Book mode (N5)**: camera chip "Book": one photo is split at the detected spine (`engine/BookSplit.kt`, valley between 35 and 65 % of the width, centre fallback), each half goes through the normal edge detection. Also under Tools > Scan > Book.
-8. **Export text/Word (N7)**: uses the PDF's own text layer, else OCR of the rendered page. Word writer is our own OOXML (`export/DocxWriter.kt`). Not opened in Word/LibreOffice (not installed): structure and XML well-formedness are unit-tested.
-9. **Read aloud (N9)**: Android `TextToSpeech`; the page text is shown with the current sentence highlighted. Pages without punctuation (ID cards, receipts) are read line by line. With TalkBack on it does not auto-start.
-10. **Onboarding** shows once on fresh installs (heuristic: no previous prefs); existing users skip it.
-11. **Theme**: system by default, user can force light/dark in Settings > Appearance. Old `Wiz*` colour names in `Ui.kt` were kept as getters over the new Ruby tokens so ~40 files needed no edit.
-12. **Fonts**: one variable file `Outfit` (110 KB, OFL, from google/fonts) for headings; body is the system sans.
-13. **Strings**: all Compose literals of the form `Text("..")`, `MenuItem("..")`, `WizChip("..")` (224) were moved to `res/values/strings_ui.xml` by `tools/extract_strings.py`. Remaining literals (templates with `$`, toasts, a few dialogs) stay English: see NOT DONE.
-14. **Translations**: the first 171 keys (Home, onboarding, Fill & Sign, export, read aloud, settings, camera modes, shortcuts, Paige lines) are translated into hi, es, pt-BR, in, ar, ru, tr, vi, fr, de, bn. **Machine translation, not native-reviewed.** Other keys fall back to English. Listings: title + short + condensed full text for all 12 locales (`store-assets/LISTING_COUNTS.md`).
-15. `largeHeap` was **kept** (handoff lists it as forbidden): scanning decodes multi-megapixel photos; the engine has OOM fallbacks but removing it risks new crashes on low-RAM phones. To be revisited with real-device data.
-16. `material-icons-extended` was **kept** (N12 not done): R8 strips unused icons in release and replacing ~60 vectors by hand-copied paths without the library sources is high risk for little gain. Measured release size is recorded below.
-17. Paige is drawn in code (Compose Canvas), no Lottie/Rive, no new dependency.
-18. Debug-only hooks (guarded by `FLAG_DEBUGGABLE`): `--es wiz_seed <folder>` imports pictures from `files/seed/<folder>` through the scan pipeline; `--ez wiz_sheet true` shows the emotion sheet. Used for store art and QA; inert in release.
-19. Demo data for screenshots: documents are real scans of generated "photos" (HTML scenes rendered by Chrome in `store-assets/qa/scenes/`), imported through the real pipeline (edge detection, flatten, B&W, OCR, PDF writer). The form is a PDF made with plain Python.
-
-## Results (measured 2026-11-28)
-- Unit tests 182 / 0 failed (baseline 119). Release APK 32.56 MB, AAB 37.17 MB, 16 KB alignment OK, no ad SDK, edge-to-edge grep 0.
-- Cold start (release, emulator through ARM translation) median 228 ms; idle CPU target NOT verified (emulator 7 %+, see SONNET_TO_HAIKU.md).
-- Contrast (RubyTokensTest): ink/bg, muted/bg, onPrimary/primary >= 4.5 and ruby/bg >= 3 in light and dark.
-- Full checklists, evidence paths and measured numbers: `SONNET_TO_HAIKU.md`.
+1. Rating tier "now-and-then": 2 saves + 3 active days, 30-day gap; success moment = a saved/merged/compressed/signed PDF (`WizMoments`).
+2. Paige Sound Card chosen by Sonnet (paper rustle + soft sine boop, D major pentatonic, 18 files, 92 KB); sound-kit preset `pdfmaster.json` committed in the handoff repo (`recipes.py` not committed).
+3. Compress to target already existed ("Exact size"); extended with 1/2/5 MB chips, a pure bounded search (`TargetSearch`, <=6 real passes, best quality that fits), progress and result text, floor warning.
+4. Backup merge uses `Doc.modified` (there is no `updatedAt`); ZIP entries are whitelisted by name (path-traversal guard), ids must be `[A-Za-z0-9]{1,40}`.
+5. Library load and `Prefs.migrate` moved to `App.onCreate` on IO; Home shows 3 skeleton rows until loaded.
+6. API < 35: bar icons are light (system theme paints a dark bar); this path is NOT TESTED (only an API 35 emulator).
+7. `largeHeap` removed (see above); `useLegacyPackaging=false` (OpenCV loads straight from the APK, verified); pdfbox CMaps kept (CJK text extraction); material-icons-extended kept (R8 strips it; no measurable gain).
+8. Root `imePadding()` + the default-app card hides while the keyboard is open: with edge-to-edge the window no longer resizes for the keyboard on target 36 and the Home search field was hidden behind it.
+9. Default-app card and update card are mutually exclusive (card shown first wins); the update card therefore first appears on the launch after the default-app card was answered.
+10. Translations: 231 keys x 11 locales generated by `tools/i18n/wiz_i18n.py` from `tools/i18n/langs/*.py`; machine translation, Hindi hand-checked. `app_name` and `app_full_name` stay English.
+11. Paige reacts to saved PDFs (the `PaigeBus` was never posted before); Show mascot hides her and her speech line.
+12. Share line is ON by default per the plan; the PDF file and its metadata are never changed.
 
 ## NOT DONE / NOT TESTED
-See `SONNET_TO_HAIKU.md` ("Known issues / blockers").
+See `SONNET_TO_HAIKU.md` (Known issues) and `store-assets/PRE_PUBLISH_CHECK.md`.
 
 ## KPIs
 

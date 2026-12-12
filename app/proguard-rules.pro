@@ -11,6 +11,4 @@
 -dontwarn javax.xml.**
 -dontwarn org.w3c.**
 
-# ML Kit ships its own consumer rules; keep the native OCR bridge just in case.
--keep class com.google.mlkit.vision.text.** { *; }
--keep class com.google.android.gms.internal.mlkit_vision_text_common.** { *; }
+# ML Kit ships its own consumer rules (the text models and JNI bridge are covered there); no extra keep here.

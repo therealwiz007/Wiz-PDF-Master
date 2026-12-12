@@ -80,8 +80,7 @@ class PdfSource private constructor(
             cache.get(key)?.let { return@withLock it }
             runCatching {
                 renderer.openPage(page).use { p ->
-                    val w = widthPx.coerceIn(64, 4096)
-                    val h = (w.toFloat() * p.height / p.width).toInt().coerceIn(64, 6000)
+                    val (w, h) = com.wizlabs.pdfmaster.data.Sampling.renderSize(p.width, p.height, widthPx)
                     val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
                     bmp.eraseColor(Color.WHITE)
                     p.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
@@ -97,8 +96,8 @@ class PdfSource private constructor(
         mutex.withLock {
             runCatching {
                 renderer.openPage(page).use { p ->
-                    val h = (widthPx.toFloat() * p.height / p.width).toInt()
-                    val bmp = Bitmap.createBitmap(widthPx, h, Bitmap.Config.ARGB_8888)
+                    val (w, h) = com.wizlabs.pdfmaster.data.Sampling.renderSize(p.width, p.height, widthPx)
+                    val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
                     bmp.eraseColor(Color.WHITE)
                     p.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
                     bmp

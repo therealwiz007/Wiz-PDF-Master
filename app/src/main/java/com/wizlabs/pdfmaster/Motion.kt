@@ -101,8 +101,8 @@ fun Modifier.pressScale(pressed: Float = 0.96f): Modifier = composed {
 /** Stronger haptic for primary actions (scan, capture, save). */
 @Composable
 fun rememberConfirm(): () -> Unit {
-    val haptic = LocalHapticFeedback.current
-    return { haptic.performHapticFeedback(HapticFeedbackType.LongPress) }
+    val feel = com.wizlabs.pdfmaster.ui.rememberWizFeel()
+    return { feel.tap() }
 }
 
 /** Back-out easing (overshoots a little, then settles) for snap-in effects. */

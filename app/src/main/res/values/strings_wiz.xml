@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 2.1.0: support rows, sound and touch, mascot, share, family, backup, compress target. Translations: tools/i18n/wiz_i18n.py -->
+    <string name="sound_touch">Sound and touch</string>
+    <string name="sounds">Sounds</string>
+    <string name="sounds_sub">Soft sounds for saves, signatures and Paige</string>
+    <string name="vibration">Vibration</string>
+    <string name="vibration_sub">Light taps on key actions</string>
+    <string name="show_mascot">Show mascot</string>
+    <string name="show_mascot_sub">Paige, the helper on Home</string>
+    <string name="compress_pass">Pass %1$d of up to %2$d · picture %3$d of %4$d</string>
+    <string name="compress_picture">Picture %1$d of %2$d</string>
+    <string name="compress_reached">Reached %1$s for your %2$s target in %3$d passes.</string>
+    <string name="compress_floor">Your %1$s target can\'t be reached without making pages hard to read. %2$s is the smallest readable result. Keep it?</string>
+    <string name="set_sharing">Sharing</string>
+    <string name="share_link_title">Add a Wiz PDF Master link when sharing</string>
+    <string name="share_link_sub">Adds one line of text with the Play link next to a shared PDF. The PDF itself is never changed.</string>
+    <string name="share_made_with">Made with Wiz PDF Master</string>
+    <string name="set_backup">Back up and restore</string>
+    <string name="backup_note">Saves your documents, folders and signatures to one ZIP file that you choose where to keep (Drive, a USB drive, Downloads). Wiz PDF Master does not upload it.</string>
+    <string name="backup_make">Back up library</string>
+    <string name="backup_make_sub">Save everything to a ZIP file</string>
+    <string name="backup_restore">Restore from backup</string>
+    <string name="backup_restore_sub">Adds what is missing; never replaces a newer document</string>
+    <string name="backup_working">Saving the backup…</string>
+    <string name="restore_working">Restoring…</string>
+    <string name="backup_done">Backed up %1$d documents</string>
+    <string name="backup_failed">Couldn\'t save the backup</string>
+    <string name="restore_done">Restored: %1$d new, %2$d updated, %3$d left as they were</string>
+    <string name="restore_not_backup">That file is not a Wiz PDF Master backup</string>
+    <string name="restore_failed">Couldn\'t restore the backup</string>
+    <string name="more_wiz_apps">More Wiz apps</string>
+    <string name="more_wiz_sub">Other free tools from Wiz Labs</string>
+    <string name="open_play">Open</string>
+    <string name="fam_gpscam">Photos stamped with place and time</string>
+    <string name="fam_bill">Bills, receipts and warranties in one place</string>
+    <string name="fam_photofit">Photos sized for passports, visas and IDs</string>
+    <string name="fam_dip">Dip charts for fuel tanks</string>
+    <string name="fam_fuel">Fuel density at 15°C, instant</string>
+    <string name="set_support">Help and feedback</string>
+    <string name="rate_app">Rate Wiz PDF Master</string>
+    <string name="rate_app_sub">Opens Google Play</string>
+    <string name="send_feedback">Send feedback</string>
+    <string name="send_feedback_sub">Opens your mail app</string>
+    <string name="feedback_copied">No mail app found. Address copied: %1$s</string>
+</resources>

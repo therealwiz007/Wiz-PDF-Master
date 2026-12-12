@@ -12,8 +12,8 @@ android {
         applicationId = "com.wizlabs.pdfmaster"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "2.0.1"
+        versionCode = 15
+        versionName = "2.1.0"
         // The 12 UI languages (handoff N11); drops the many unused library translations.
         resourceConfigurations += listOf("en", "hi", "es", "pt-rBR", "in", "ar", "ru", "tr", "vi", "fr", "de", "bn")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -50,7 +50,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     androidResources { generateLocaleConfig = true }
 
     packaging {
@@ -62,7 +62,7 @@ android {
             )
         }
         // Compress native libraries: much smaller download for directly shared APKs.
-        jniLibs { useLegacyPackaging = true }
+        jniLibs { useLegacyPackaging = false }
     }
 }
 
@@ -108,6 +108,8 @@ dependencies {
 
     // Asks the Play Store app (over IPC, no network permission) whether a newer version exists.
     implementation("com.google.android.play:app-update-ktx:2.1.0")
+    // In-App Review (Java artifact, used by com.wizlabs.update.WizReview; Play shows its own sheet).
+    implementation("com.google.android.play:review:2.0.2")
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation(composeBom)

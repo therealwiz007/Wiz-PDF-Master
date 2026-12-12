@@ -1,6 +1,14 @@
 package com.wizlabs.pdfmaster
 
 import com.wizlabs.pdfmaster.ui.theme.ThemePref
+import com.wizlabs.pdfmaster.data.WizLinks
+import com.wizlabs.pdfmaster.ui.WizSettings
+import com.wizlabs.pdfmaster.ui.WizFeel
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import android.webkit.WebView
@@ -93,6 +101,21 @@ fun SettingsScreen(nav: Nav) {
                     }
                 }
             }
+            SectionHeader(stringResource(R.string.sound_touch))
+            Card(Modifier.rise(intro, 1)) {
+                val feel = com.wizlabs.pdfmaster.ui.rememberWizFeel()
+                ToggleRow(stringResource(R.string.sounds), stringResource(R.string.sounds_sub), WizSettings.sounds) {
+                    WizSettings.setSounds(ctx, it); feel.toggle(it)
+                }
+                Spacer(Modifier.height(14.dp))
+                ToggleRow(stringResource(R.string.vibration), stringResource(R.string.vibration_sub), WizSettings.vibration) {
+                    WizSettings.setVibration(ctx, it); feel.toggle(it)
+                }
+                Spacer(Modifier.height(14.dp))
+                ToggleRow(stringResource(R.string.show_mascot), stringResource(R.string.show_mascot_sub), WizSettings.showMascot) {
+                    WizSettings.setShowMascot(ctx, it); feel.toggle(it)
+                }
+            }
             SectionHeader("Scanner")
             Card(Modifier.rise(intro, 1)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -167,6 +190,73 @@ fun SettingsScreen(nav: Nav) {
                     }
                 }
             }
+            SectionHeader(stringResource(R.string.set_sharing))
+            Card(Modifier.rise(intro, 5)) {
+                val feel = com.wizlabs.pdfmaster.ui.rememberWizFeel()
+                ToggleRow(stringResource(R.string.share_link_title), stringResource(R.string.share_link_sub), WizSettings.shareLink) {
+                    WizSettings.setShareLink(ctx, it); feel.toggle(it)
+                }
+            }
+            SectionHeader(stringResource(R.string.set_support))
+            Card(Modifier.rise(intro, 5)) {
+                LinkRow(stringResource(R.string.rate_app), stringResource(R.string.rate_app_sub)) { openPlayPage(ctx, WizLinks.PACKAGE) }
+                Spacer(Modifier.height(10.dp))
+                LinkRow(stringResource(R.string.send_feedback), stringResource(R.string.send_feedback_sub)) { sendFeedback(ctx) }
+            }
+            SectionHeader(stringResource(R.string.set_backup))
+            Card(Modifier.rise(intro, 5)) {
+                val scope = androidx.compose.runtime.rememberCoroutineScope()
+                var busyMsg by remember { mutableStateOf<String?>(null) }
+                val makeBackup = androidx.activity.compose.rememberLauncherForActivityResult(
+                    androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/zip")
+                ) { uri ->
+                    if (uri != null) scope.launch {
+                        busyMsg = ctx.getString(R.string.backup_working)
+                        val n = runCatching { ctx.contentResolver.openOutputStream(uri, "w")!!.use { BackupManager.backup(ctx, it) } }
+                        busyMsg = null
+                        if (n.isSuccess) { WizFeel.current?.play(com.wizlabs.pdfmaster.engine.Slot.PDF_SAVED); toast(ctx, ctx.getString(R.string.backup_done, n.getOrDefault(0))) }
+                        else { WizFeel.current?.play(com.wizlabs.pdfmaster.engine.Slot.ERROR); toast(ctx, ctx.getString(R.string.backup_failed)) }
+                    }
+                }
+                val restore = androidx.activity.compose.rememberLauncherForActivityResult(
+                    androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+                ) { uri ->
+                    if (uri != null) scope.launch {
+                        busyMsg = ctx.getString(R.string.restore_working)
+                        val r = runCatching { ctx.contentResolver.openInputStream(uri)!!.use { BackupManager.restore(ctx, it) } }
+                        busyMsg = null
+                        val v = r.getOrNull()
+                        if (v != null) { WizFeel.current?.play(com.wizlabs.pdfmaster.engine.Slot.PDF_SAVED); toast(ctx, ctx.getString(R.string.restore_done, v.added, v.replaced, v.skipped)) }
+                        else { WizFeel.current?.play(com.wizlabs.pdfmaster.engine.Slot.ERROR); toast(ctx, if (r.exceptionOrNull() is com.wizlabs.pdfmaster.data.BadBackup) ctx.getString(R.string.restore_not_backup) else ctx.getString(R.string.restore_failed)) }
+                    }
+                }
+                Text(stringResource(R.string.backup_note), style = MaterialTheme.typography.bodySmall, color = WizMuted)
+                Spacer(Modifier.height(10.dp))
+                LinkRow(stringResource(R.string.backup_make), stringResource(R.string.backup_make_sub)) {
+                    if (busyMsg == null) makeBackup.launch("Wiz-PDF-Master-backup-" + java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date()) + ".zip")
+                }
+                Spacer(Modifier.height(10.dp))
+                LinkRow(stringResource(R.string.backup_restore), stringResource(R.string.backup_restore_sub)) {
+                    if (busyMsg == null) restore.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"))
+                }
+                busyMsg?.let { Spacer(Modifier.height(8.dp)); Text(it, style = MaterialTheme.typography.bodySmall, color = WizYellow) }
+            }
+            SectionHeader(stringResource(R.string.more_wiz_apps))
+            Card(Modifier.rise(intro, 5)) {
+                Text(stringResource(R.string.more_wiz_sub), style = MaterialTheme.typography.bodySmall, color = WizMuted)
+                FAMILY_ROWS.forEach { (pkg, name, line, icon) ->
+                    Spacer(Modifier.height(10.dp))
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { openPlayPage(ctx, pkg) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(icon), null, Modifier.size(44.dp).clip(RoundedCornerShape(11.dp)))
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(name, style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(line), style = MaterialTheme.typography.bodySmall, color = WizMuted)
+                        }
+                        Text(stringResource(R.string.open_play), style = MaterialTheme.typography.labelLarge, color = WizYellow)
+                    }
+                }
+            }
             SectionHeader("About")
             Card(Modifier.rise(intro, 5)) {
                 Text(stringResource(R.string.app_full_name) + " $version", style = MaterialTheme.typography.titleSmall)
@@ -208,6 +298,29 @@ fun SettingsScreen(nav: Nav) {
 private fun Card(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Surface(color = WizPanel, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, WizLine), modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) { content() }
+    }
+}
+
+/** A tappable row inside a card: title, one quiet line, chevron. At least 48 dp tall. */
+private data class FamilyRow(val pkg: String, val name: String, val line: Int, val icon: Int)
+private val FAMILY_ROWS = listOf(
+    FamilyRow("com.wizlabs.gpscamera", "Wiz GPS Camera", R.string.fam_gpscam, R.drawable.family_gpscam),
+    FamilyRow("com.wizlabs.billbox", "Wiz Bill Box", R.string.fam_bill, R.drawable.family_bill),
+    FamilyRow("com.wizlabs.photofit", "Wiz Photo Fit", R.string.fam_photofit, R.drawable.family_photofit),
+    FamilyRow("com.wizlabs.wizdipcharts", "Wiz Dip Charts", R.string.fam_dip, R.drawable.family_dip),
+    FamilyRow("com.wizlabs.fueldensity", "Wiz Fuel Density", R.string.fam_fuel, R.drawable.family_fuel)
+)
+
+@Composable
+private fun LinkRow(title: String, body: String, onClick: () -> Unit) {
+    Surface(onClick = onClick, color = WizPanelHi, contentColor = WizText, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().pressScale(0.98f)) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleSmall)
+                Text(body, style = MaterialTheme.typography.bodySmall, color = WizMuted)
+            }
+            Icon(Icons.Outlined.ChevronRight, null, tint = WizMuted)
+        }
     }
 }
 

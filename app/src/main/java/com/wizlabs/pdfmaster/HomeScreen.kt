@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -74,7 +76,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -117,6 +121,7 @@ import com.wizlabs.pdfmaster.data.SortKey
 import com.wizlabs.pdfmaster.engine.Expression
 import com.wizlabs.pdfmaster.engine.PaigeBrain
 import com.wizlabs.pdfmaster.engine.PaigeEvent
+import com.wizlabs.pdfmaster.ui.WizSettings
 import com.wizlabs.pdfmaster.ui.mascot.Paige
 import com.wizlabs.pdfmaster.ui.mascot.PaigeBus
 import com.wizlabs.pdfmaster.ui.mascot.lineText
@@ -127,6 +132,7 @@ import java.util.Locale
 
 private val dateFmt = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault())
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(nav: Nav) {
     val ctx = LocalContext.current
@@ -134,6 +140,7 @@ fun HomeScreen(nav: Nav) {
     val docs by Library.docs.collectAsState()
     val recents by Library.recents.collectAsState()
     val index by Library.index.collectAsState()
+    val libLoaded by Library.loaded.collectAsState()
     var filter by remember { mutableStateOf<LibraryFilter>(LibraryFilter.All) }
     var sort by rememberSaveable { mutableStateOf(SortKey.DATE) }
     var showOpened by rememberSaveable { mutableStateOf(false) }
@@ -146,7 +153,8 @@ fun HomeScreen(nav: Nav) {
     var moveDialog by remember { mutableStateOf<Pair<Doc, Boolean>?>(null) }   // doc, copy?
     val listState = rememberLazyListState()
     val intro = rememberIntro()
-    var updateCard by remember { mutableStateOf(false) }
+    // Tell the update card when Home is calm (it shows on Home only, never over a task or the multi-select bar).
+    DisposableEffect(Unit) { PdfUi.onHome = true; onDispose { PdfUi.onHome = false; PdfUi.fabVisible = false; PdfUi.hideCard?.invoke() } }
     var defaultCard by remember { mutableStateOf(false) }
     val starter = rememberScanStarter(nav)
     // Batch rename: long-press a scan to start picking several.
@@ -184,7 +192,7 @@ fun HomeScreen(nav: Nav) {
         if (uri != null && d != null) {
             scope.launch {
                 val ok = withContext(Dispatchers.IO) { copyDocTo(ctx, d, uri) }
-                toast(ctx, if (ok) "Saved to device" else "Couldn't save the file")
+                if (ok) WizMoments.pdfSaved() else com.wizlabs.pdfmaster.ui.WizFeel.current?.play(com.wizlabs.pdfmaster.engine.Slot.ERROR); toast(ctx, if (ok) "Saved to device" else "Couldn't save the file")
             }
         }
         exportDoc = null
@@ -210,6 +218,7 @@ fun HomeScreen(nav: Nav) {
     val shownDocs = remember(docs, index, filter, sort, q) { index.view(docs, filter, sort, q) }
     val shownRecents = remember(recents, q) { if (q.isEmpty()) recents else recents.filter { it.name.contains(q, true) } }
     val showFab by remember { derivedStateOf { listState.firstVisibleItemIndex > 2 } }
+    SideEffect { PdfUi.homeBusy = picked.isNotEmpty() || defaultCard || importing != null; PdfUi.fabVisible = showFab && picked.isEmpty() }
     val docIds = remember(docs) { docs.map { it.id } }
     // The chosen folder may have been deleted.
     LaunchedEffect(index.folders) { (filter as? LibraryFilter.InFolder)?.let { f -> if (index.folders.none { it.id == f.folderId }) filter = LibraryFilter.All } }
@@ -265,10 +274,10 @@ fun HomeScreen(nav: Nav) {
                 Spacer(Modifier.height(10.dp))
                 ScanHero(onClick = { starter.scan() }, modifier = Modifier.rise(intro, 1),
                     paige = { m ->
-                        Paige(mood.expression, m, 72.dp, action = if (tapped > 0 && posted == null) com.wizlabs.pdfmaster.engine.Action.NONE else mood.action, actionToken = actionToken,
-                            glasses = mood.glasses, lockProp = mood.lockProp, onTap = { tapped++ })
+                      if (WizSettings.loaded && WizSettings.showMascot) Paige(mood.expression, m, 72.dp, action = if (tapped > 0 && posted == null) com.wizlabs.pdfmaster.engine.Action.NONE else mood.action, actionToken = actionToken,
+                            glasses = mood.glasses, lockProp = mood.lockProp, soundOnChange = true, onTap = { tapped++ })
                     },
-                    line = lineText(mood.line, mood.arg))
+                    line = if (WizSettings.showMascot) lineText(mood.line, mood.arg) else null)
                 Spacer(Modifier.height(14.dp))
                 QuickActionRow(
                     Modifier.rise(intro, 2),
@@ -340,11 +349,13 @@ fun HomeScreen(nav: Nav) {
             }
 
             if (!showOpened) {
-                if (shownDocs.isEmpty()) item(key = "empty-docs") {
+                // Library still being read (off the main thread): skeleton rows, never a flash of the empty state.
+                if (!libLoaded) items(3, key = { "skel$it" }) { SkeletonRow() }
+                else if (shownDocs.isEmpty()) item(key = "empty-docs") {
                     val isAll = filter == LibraryFilter.All
                     EmptyState(
                         Modifier.rise(intro, 5),
-                        showPaige = isAll && q.isEmpty() && docs.isEmpty(),
+                        showPaige = isAll && q.isEmpty() && docs.isEmpty() && WizSettings.showMascot,
                         title = when {
                             q.isNotEmpty() -> stringResource(R.string.empty_search, q)
                             filter == LibraryFilter.Favourites -> stringResource(R.string.empty_fav)
@@ -359,7 +370,7 @@ fun HomeScreen(nav: Nav) {
                         }
                     )
                 }
-                itemsIndexed(shownDocs, key = { _, it -> it.id }) { i, d ->
+                if (libLoaded) itemsIndexed(shownDocs, key = { _, it -> it.id }) { i, d ->
                     val meta = index.metaOf(d.id)
                     DocRow(
                         d,
@@ -382,7 +393,7 @@ fun HomeScreen(nav: Nav) {
                     )
                     // Ad slot (plan 3.10): after the 3rd document, only with 3+ documents, never while
                     // the update card shows or a search is on. Renders nothing while ads are off.
-                    if (i == AdsSetup.NATIVE_AFTER_ROW - 1 && shownDocs.size >= AdsSetup.NATIVE_MIN_DOCS && !updateCard && !defaultCard && q.isEmpty())
+                    if (i == AdsSetup.NATIVE_AFTER_ROW - 1 && shownDocs.size >= AdsSetup.NATIVE_MIN_DOCS && !defaultCard && q.isEmpty())
                         com.wizlabs.ads.compose.WizNativeAdCard(AdsSetup.HOME, AdsSetup.palette, Modifier.padding(vertical = 4.dp))
                 }
             } else {
@@ -410,7 +421,7 @@ fun HomeScreen(nav: Nav) {
             visible = showFab && picked.isEmpty(),
             enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut(),
             modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(20.dp)
-                .padding(bottom = if (updateCard || defaultCard) 64.dp else 0.dp)
+                .padding(bottom = if (defaultCard) 64.dp else 0.dp)
         ) {
             ExtendedFloatingActionButton(
                 onClick = { starter.scan() },
@@ -437,15 +448,12 @@ fun HomeScreen(nav: Nav) {
             }
         }
 
-        // Home only: a slim, dismissible note when the Play Store has a newer version.
-        UpdateCard(
-            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 14.dp, vertical = 10.dp),
-            onVisible = { updateCard = it }
-        )
-        // One card at a time: the update card wins; this one asks to be the PDF app (once per version).
+        // The Play update card is a view overlay (com.wizlabs.update); it only shows while Home is calm (PdfUi).
+        // One card at a time: this one asks to be the PDF app (once per version) unless the update card showed.
         DefaultAppCard(
             Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 14.dp, vertical = 10.dp),
-            hidden = updateCard || picked.isNotEmpty(),
+            hidden = picked.isNotEmpty() || com.wizlabs.update.WizUpdate.wasShownThisProcess() ||
+                WindowInsets.isImeVisible,   // never sits on the search field while typing
             onVisible = { defaultCard = it }
         )
     }
@@ -507,7 +515,7 @@ fun HomeScreen(nav: Nav) {
             title = { Text("Delete “${d.name}”?") },
             text = { Text(stringResource(R.string.x_this_removes_the_pdf), color = WizMuted) },
             confirmButton = {
-                TextButton(onClick = { Library.delete(ctx, d.id); deleteDoc = null }) { Text(stringResource(R.string.delete), color = WizBad) }
+                TextButton(onClick = { Library.delete(ctx, d.id); com.wizlabs.pdfmaster.ui.WizFeel.current?.play(com.wizlabs.pdfmaster.engine.Slot.DELETE); deleteDoc = null }) { Text(stringResource(R.string.delete), color = WizBad) }
             },
             dismissButton = { TextButton(onClick = { deleteDoc = null }) { Text(stringResource(R.string.cancel), color = WizMuted) } },
             containerColor = WizPanel
@@ -672,7 +680,7 @@ fun MenuItem(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector
 /** First-page thumbnail for a PDF from another app, cached on disk. */
 private fun recentThumb(ctx: Context, uri: String): Bitmap? = runCatching {
     val f = File(ctx.cacheDir, "rthumbs/${uri.hashCode()}.jpg")
-    if (f.exists()) return@runCatching android.graphics.BitmapFactory.decodeFile(f.path)
+    if (f.exists()) return@runCatching com.wizlabs.pdfmaster.data.Sampling.decode(f, 480)
     ctx.contentResolver.openFileDescriptor(Uri.parse(uri), "r")?.use { pfd ->
         PdfRenderer(pfd).use { r ->
             if (r.pageCount == 0) return@use null
@@ -738,6 +746,24 @@ fun SlimTile(icon: androidx.compose.ui.graphics.vector.ImageVector, title: Strin
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = WizMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = WizMuted)
+        }
+    }
+}
+
+/** Placeholder row while the library loads: same height as a document row, quiet fill, no animation. */
+@Composable
+private fun SkeletonRow() {
+    Surface(
+        shape = RoundedCornerShape(18.dp), color = WizPanel, border = BorderStroke(1.dp, WizLine),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp).height(76.dp)
+    ) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(width = 40.dp, height = 52.dp).clip(RoundedCornerShape(8.dp)).background(WizPanelHi))
+            Spacer(Modifier.width(14.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.size(width = 150.dp, height = 12.dp).clip(RoundedCornerShape(6.dp)).background(WizPanelHi))
+                Box(Modifier.size(width = 90.dp, height = 10.dp).clip(RoundedCornerShape(5.dp)).background(WizPanelHi))
+            }
         }
     }
 }
