@@ -486,6 +486,13 @@ private fun CompressContent(nav: Nav, src: PdfSource) {
                 WizChip(stringResource(R.string.x_exact_size), preset == null, { preset = null })
                 if (preset == null) {
                     Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(1, 2, 5).forEach { mb ->
+                            val on = inMb && sizeText.replace(',', '.').toDoubleOrNull() == mb.toDouble()
+                            WizChip("$mb ${stringResource(R.string.x_mb)}", on, { sizeText = mb.toString(); inMb = true })
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
                             sizeText, { v -> sizeText = v.filter { it.isDigit() || it == '.' || it == ',' }.take(7) },
@@ -539,7 +546,9 @@ private fun CompressContent(nav: Nav, src: PdfSource) {
                         job = scope.launch {
                             try {
                                 outcome = PdfCompress.compress(ctx, a, target, preset) { pass, done, total ->
-                                    busy = Busy("Compressing", done to total, (if (pass == 2) "Fine-tuning · " else "") + "picture $done of $total")
+                                    busy = Busy("Compressing", done to total,
+                                        if (target != null) ctx.getString(R.string.compress_pass, pass, com.wizlabs.pdfmaster.engine.TargetSearch.MAX_PASSES, done, total)
+                                        else ctx.getString(R.string.compress_picture, done, total))
                                 }
                             } catch (e: CancellationException) {
                                 throw e
@@ -588,8 +597,9 @@ private fun CompressContent(nav: Nav, src: PdfSource) {
                         Text("${humanSize(a.size.fileBytes)}  →  ${humanSize(o.bytes)}", style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            if (o.met) "${o.plan.dpi} DPI · picture quality ${o.plan.quality}"
-                            else "Your target of ${humanSize(o.targetBytes ?: 0)} couldn't be reached. This is as small as it gets without ruining the pages. Keep it?",
+                            if (o.targetBytes == null) "${o.plan.dpi} DPI · picture quality ${o.plan.quality}"
+                            else if (o.met) stringResource(R.string.compress_reached, humanSize(o.bytes), humanSize(o.targetBytes), o.passes) + "\n${o.plan.dpi} DPI · picture quality ${o.plan.quality}"
+                            else stringResource(R.string.compress_floor, humanSize(o.targetBytes), humanSize(o.bytes)),
                             color = WizMuted
                         )
                     }

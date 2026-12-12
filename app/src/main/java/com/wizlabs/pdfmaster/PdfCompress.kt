@@ -13,6 +13,7 @@ import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.common.PDStream
 import com.tom_roush.pdfbox.pdmodel.graphics.color.PDDeviceGray
 import com.tom_roush.pdfbox.pdmodel.graphics.image.PDImageXObject
+import com.wizlabs.pdfmaster.engine.TargetSearch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -158,7 +159,7 @@ object PdfCompress {
 
     data class Estimate(val plan: CompressMath.Plan, val totalBytes: Long, val unreachable: Boolean)
 
-    class Outcome(val file: File, val bytes: Long, val plan: CompressMath.Plan, val targetBytes: Long?) {
+    class Outcome(val file: File, val bytes: Long, val plan: CompressMath.Plan, val targetBytes: Long?, val passes: Int = 1) {
         val met get() = targetBytes == null || bytes <= targetBytes
     }
 
@@ -507,9 +508,10 @@ object PdfCompress {
     }
 
     /**
-     * Compress to [targetBytes] (or with a fixed [preset]). One full pass, then, if the target
-     * was missed and there is still room to go lower, one corrected pass. The result is a temporary
-     * file: call [keep] to add it to the library or delete it. [onProgress] gets (pass, done, total).
+     * Compress to [targetBytes] (or with a fixed [preset]). A preset is one pass. A target starts at the estimated plan and then
+     * searches the settings ladder with real passes (at most [TargetSearch.MAX_PASSES]), keeping the best quality that fits;
+     * if even the quality floor misses, the closest result is returned with [Outcome.met] = false.
+     * The result is a temporary file: call [keep] to add it to the library or delete it. [onProgress] gets (pass, done, total).
      */
     suspend fun compress(
         ctx: Context,
@@ -519,25 +521,32 @@ object PdfCompress {
         onProgress: (Int, Int, Int) -> Unit
     ): Outcome = withContext(Dispatchers.Default) {
         val plan = if (targetBytes != null) estimate(a, targetBytes).plan else estimate(a, preset ?: Preset.MEDIUM).plan
-        val first = pass(ctx, a, plan.dpi, plan.quality) { d, t -> onProgress(1, d, t) }
-        if (targetBytes == null || first.bytes <= targetBytes) return@withContext Outcome(first.file, first.bytes, plan, targetBytes)
-
-        // Missed: re-plan from what the saved file really contains, and try once more.
-        val budget = CompressMath.correctedBudget(targetBytes, first.bytes, first.imageBytes, plan.estimatedImageBytes)
-        val curves = HashMap<Int, SizeCurve>()
-        for (dpi in CompressMath.DPI_STEPS) curves[dpi] = a.curve(dpi)
-        val retry = CompressMath.pickPlan(budget) { curves.getValue(it) }
-        val lower = retry.dpi < plan.dpi || (retry.dpi == plan.dpi && retry.quality < plan.quality)
-        if (!lower) return@withContext Outcome(first.file, first.bytes, plan, targetBytes)
-        val second = try {
-            pass(ctx, a, retry.dpi, retry.quality) { d, t -> onProgress(2, d, t) }
-        } catch (t: Throwable) {
-            first.file.delete(); throw t
+        if (targetBytes == null) {
+            val one = pass(ctx, a, plan.dpi, plan.quality) { d, t -> onProgress(1, d, t) }
+            return@withContext Outcome(one.file, one.bytes, plan, null, 1)
         }
-        if (second.bytes < first.bytes) {
-            first.file.delete(); Outcome(second.file, second.bytes, retry, targetBytes)
-        } else {
-            second.file.delete(); Outcome(first.file, first.bytes, plan, targetBytes)
+        val kept = HashMap<Int, Pass>()          // probed passes still on disk
+        var passNo = 0
+        try {
+            val res = TargetSearch.search(targetBytes, TargetSearch.startIndex(plan.dpi, plan.quality)) { idx ->
+                val lv = TargetSearch.LADDER[idx]
+                val p = pass(ctx, a, lv.dpi, lv.quality) { d, t -> onProgress(passNo + 1, d, t) }
+                passNo++
+                kept[idx] = p
+                // Only the best fitting pass and the closest missing pass can be the answer: drop the rest at once (storage).
+                val fitting = kept.filter { it.value.bytes <= targetBytes }
+                val keep = HashSet<Int>()
+                fitting.maxByOrNull { it.value.bytes }?.let { keep += it.key }
+                kept.filter { it.value.bytes > targetBytes }.minByOrNull { it.value.bytes }?.let { keep += it.key }
+                kept.keys.filter { it !in keep }.forEach { k -> kept.remove(k)?.file?.delete() }
+                p.bytes
+            }
+            val winner = kept.getValue(res.best)
+            kept.remove(res.best)
+            val lv = TargetSearch.LADDER[res.best]
+            Outcome(winner.file, winner.bytes, CompressMath.Plan(lv.dpi, lv.quality, winner.imageBytes, res.met), targetBytes, res.passes)
+        } finally {
+            kept.values.forEach { it.file.delete() }
         }
     }
 
