@@ -30,6 +30,7 @@ class App : Application() {
         com.wizlabs.ads.WizAds.install(this, AdsSetup.config())   // cheap: no SDK, no network
         // Disk work (prefs migration, library JSON) runs off the main thread; Home shows skeleton rows until it is done.
         appScope.launch(Dispatchers.IO) {
+            com.wizlabs.pdfmaster.ui.WizSettings.load(this@App)
             Prefs.migrate(this@App)
             Library.load(this@App)
         }
@@ -169,7 +170,7 @@ object Library {
     fun add(doc: Doc, announce: Boolean = true) {
         _docs.value = listOf(doc) + _docs.value.filter { it.id != doc.id }
         save()
-        if (announce) WizMoments.pdfSaved()
+        if (announce) WizMoments.pdfSaved(doc.name)
     }
 
     fun rename(id: String, name: String) {

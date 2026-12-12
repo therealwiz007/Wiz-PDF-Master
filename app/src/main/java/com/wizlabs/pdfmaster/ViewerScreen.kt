@@ -361,7 +361,7 @@ private fun ViewerContent(nav: Nav, src: PdfSource, startSigning: Boolean = fals
         val d = sign.result?.doc
         if (uri != null && d != null) scope.launch {
             val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { copyDocTo(ctx, d, uri) }
-            if (ok) WizMoments.pdfSaved(); toast(ctx, if (ok) "Saved to device" else "Couldn't save the file")
+            if (ok) WizMoments.pdfSaved() else com.wizlabs.pdfmaster.ui.WizFeel.current?.play(com.wizlabs.pdfmaster.engine.Slot.ERROR); toast(ctx, if (ok) "Saved to device" else "Couldn't save the file")
         }
     }
 

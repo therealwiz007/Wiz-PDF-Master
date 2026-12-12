@@ -200,6 +200,7 @@ private fun CameraContent(nav: Nav) {
                     .disableAutoCancel().build()
                 withTimeoutOrNull(ScanTuning.FOCUS_TIMEOUT_MS) { control.startFocusAndMetering(action).await(mainExecutor) }
             }
+            com.wizlabs.pdfmaster.ui.WizFeel.current?.play(com.wizlabs.pdfmaster.engine.Slot.SCAN_CAPTURED, withHaptic = false)   // shutter sound on the shot
             launch { flash.snapTo(.85f); flash.animateTo(0f, tween(320)) }
             // The camera's JPEG goes to disk untouched (one encode only); EXIF carries the rotation.
             val file = File(ScanSession.dir(ctx), "${System.nanoTime()}.jpg")

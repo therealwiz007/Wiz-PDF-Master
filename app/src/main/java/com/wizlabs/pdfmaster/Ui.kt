@@ -124,8 +124,8 @@ fun WizTheme(content: @Composable () -> Unit) {
 
 @Composable
 fun rememberTick(): () -> Unit {
-    val haptic = LocalHapticFeedback.current
-    return { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
+    val feel = com.wizlabs.pdfmaster.ui.rememberWizFeel()
+    return { feel.tick() }
 }
 
 /** Round translucent icon button for use over camera / images. */

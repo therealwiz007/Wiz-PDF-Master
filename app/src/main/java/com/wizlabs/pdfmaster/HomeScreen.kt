@@ -119,6 +119,7 @@ import com.wizlabs.pdfmaster.data.SortKey
 import com.wizlabs.pdfmaster.engine.Expression
 import com.wizlabs.pdfmaster.engine.PaigeBrain
 import com.wizlabs.pdfmaster.engine.PaigeEvent
+import com.wizlabs.pdfmaster.ui.WizSettings
 import com.wizlabs.pdfmaster.ui.mascot.Paige
 import com.wizlabs.pdfmaster.ui.mascot.PaigeBus
 import com.wizlabs.pdfmaster.ui.mascot.lineText
@@ -188,7 +189,7 @@ fun HomeScreen(nav: Nav) {
         if (uri != null && d != null) {
             scope.launch {
                 val ok = withContext(Dispatchers.IO) { copyDocTo(ctx, d, uri) }
-                if (ok) WizMoments.pdfSaved(); toast(ctx, if (ok) "Saved to device" else "Couldn't save the file")
+                if (ok) WizMoments.pdfSaved() else com.wizlabs.pdfmaster.ui.WizFeel.current?.play(com.wizlabs.pdfmaster.engine.Slot.ERROR); toast(ctx, if (ok) "Saved to device" else "Couldn't save the file")
             }
         }
         exportDoc = null
@@ -270,10 +271,10 @@ fun HomeScreen(nav: Nav) {
                 Spacer(Modifier.height(10.dp))
                 ScanHero(onClick = { starter.scan() }, modifier = Modifier.rise(intro, 1),
                     paige = { m ->
-                        Paige(mood.expression, m, 72.dp, action = if (tapped > 0 && posted == null) com.wizlabs.pdfmaster.engine.Action.NONE else mood.action, actionToken = actionToken,
-                            glasses = mood.glasses, lockProp = mood.lockProp, onTap = { tapped++ })
+                      if (WizSettings.loaded && WizSettings.showMascot) Paige(mood.expression, m, 72.dp, action = if (tapped > 0 && posted == null) com.wizlabs.pdfmaster.engine.Action.NONE else mood.action, actionToken = actionToken,
+                            glasses = mood.glasses, lockProp = mood.lockProp, soundOnChange = true, onTap = { tapped++ })
                     },
-                    line = lineText(mood.line, mood.arg))
+                    line = if (WizSettings.showMascot) lineText(mood.line, mood.arg) else null)
                 Spacer(Modifier.height(14.dp))
                 QuickActionRow(
                     Modifier.rise(intro, 2),
@@ -351,7 +352,7 @@ fun HomeScreen(nav: Nav) {
                     val isAll = filter == LibraryFilter.All
                     EmptyState(
                         Modifier.rise(intro, 5),
-                        showPaige = isAll && q.isEmpty() && docs.isEmpty(),
+                        showPaige = isAll && q.isEmpty() && docs.isEmpty() && WizSettings.showMascot,
                         title = when {
                             q.isNotEmpty() -> stringResource(R.string.empty_search, q)
                             filter == LibraryFilter.Favourites -> stringResource(R.string.empty_fav)
@@ -510,7 +511,7 @@ fun HomeScreen(nav: Nav) {
             title = { Text("Delete “${d.name}”?") },
             text = { Text(stringResource(R.string.x_this_removes_the_pdf), color = WizMuted) },
             confirmButton = {
-                TextButton(onClick = { Library.delete(ctx, d.id); deleteDoc = null }) { Text(stringResource(R.string.delete), color = WizBad) }
+                TextButton(onClick = { Library.delete(ctx, d.id); com.wizlabs.pdfmaster.ui.WizFeel.current?.play(com.wizlabs.pdfmaster.engine.Slot.DELETE); deleteDoc = null }) { Text(stringResource(R.string.delete), color = WizBad) }
             },
             dismissButton = { TextButton(onClick = { deleteDoc = null }) { Text(stringResource(R.string.cancel), color = WizMuted) } },
             containerColor = WizPanel

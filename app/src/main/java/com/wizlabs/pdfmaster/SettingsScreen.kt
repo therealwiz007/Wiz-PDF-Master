@@ -2,6 +2,7 @@ package com.wizlabs.pdfmaster
 
 import com.wizlabs.pdfmaster.ui.theme.ThemePref
 import com.wizlabs.pdfmaster.data.WizLinks
+import com.wizlabs.pdfmaster.ui.WizSettings
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import android.webkit.WebView
@@ -92,6 +93,21 @@ fun SettingsScreen(nav: Nav) {
                             Icon(Icons.Outlined.ChevronRight, null, tint = WizMuted)
                         }
                     }
+                }
+            }
+            SectionHeader(stringResource(R.string.sound_touch))
+            Card(Modifier.rise(intro, 1)) {
+                val feel = com.wizlabs.pdfmaster.ui.rememberWizFeel()
+                ToggleRow(stringResource(R.string.sounds), stringResource(R.string.sounds_sub), WizSettings.sounds) {
+                    WizSettings.setSounds(ctx, it); feel.toggle(it)
+                }
+                Spacer(Modifier.height(14.dp))
+                ToggleRow(stringResource(R.string.vibration), stringResource(R.string.vibration_sub), WizSettings.vibration) {
+                    WizSettings.setVibration(ctx, it); feel.toggle(it)
+                }
+                Spacer(Modifier.height(14.dp))
+                ToggleRow(stringResource(R.string.show_mascot), stringResource(R.string.show_mascot_sub), WizSettings.showMascot) {
+                    WizSettings.setShowMascot(ctx, it); feel.toggle(it)
                 }
             }
             SectionHeader("Scanner")

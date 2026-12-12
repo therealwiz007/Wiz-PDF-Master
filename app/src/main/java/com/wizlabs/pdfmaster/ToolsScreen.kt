@@ -544,8 +544,10 @@ private fun CompressContent(nav: Nav, src: PdfSource) {
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (e: PdfOps.OpError) {
+                                com.wizlabs.pdfmaster.ui.WizFeel.current?.play(com.wizlabs.pdfmaster.engine.Slot.ERROR)
                                 toast(ctx, e.message ?: "Couldn't compress")
                             } catch (e: Exception) {
+                                com.wizlabs.pdfmaster.ui.WizFeel.current?.play(com.wizlabs.pdfmaster.engine.Slot.ERROR)
                                 toast(ctx, "Couldn't compress: ${e.message ?: "unknown error"}")
                             } finally {
                                 busy = null

@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- 2.1.0: support rows, sound and touch, mascot, share, family, backup, compress target. Translations: tools/i18n/wiz_i18n.py -->
+    <string name="sound_touch">Sound and touch</string>
+    <string name="sounds">Sounds</string>
+    <string name="sounds_sub">Soft sounds for saves, signatures and Paige</string>
+    <string name="vibration">Vibration</string>
+    <string name="vibration_sub">Light taps on key actions</string>
+    <string name="show_mascot">Show mascot</string>
+    <string name="show_mascot_sub">Paige, the helper on Home</string>
     <string name="set_support">Help and feedback</string>
     <string name="rate_app">Rate Wiz PDF Master</string>
     <string name="rate_app_sub">Opens Google Play</string>

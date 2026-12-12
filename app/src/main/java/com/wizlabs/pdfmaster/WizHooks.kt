@@ -56,6 +56,7 @@ internal object SaveMoment {
 
 /** A PDF was saved, merged, compressed, signed or exported: one place for sound, mascot and the rating gate. */
 object WizMoments {
-    val saved = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 4)
-    fun pdfSaved() { saved.tryEmit(Unit) }
+    /** Emits the name of the new document (null for a plain export). */
+    val saved = kotlinx.coroutines.flow.MutableSharedFlow<String?>(extraBufferCapacity = 4)
+    fun pdfSaved(name: String? = null) { saved.tryEmit(name) }
 }

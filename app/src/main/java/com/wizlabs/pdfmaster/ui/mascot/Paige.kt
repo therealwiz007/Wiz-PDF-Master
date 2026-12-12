@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -51,6 +52,8 @@ fun Paige(
     actionToken: Int = 0,
     glasses: Boolean = false,
     lockProp: Boolean = false,
+    /** Home only: a real change of emotion also plays its sound + haptic (PLAN §8). */
+    soundOnChange: Boolean = false,
     onTap: (() -> Unit)? = null
 ) {
     val art = remember { PaigeArt() }
@@ -60,7 +63,11 @@ fun Paige(
     val motionOn = rememberMotionOn()
     val focused = LocalWindowInfo.current.isWindowFocused
     val running = motionOn && focused
-    val haptic = LocalHapticFeedback.current
+    val feel = com.wizlabs.pdfmaster.ui.rememberWizFeel()
+    var firstLook by remember { mutableStateOf(true) }
+    LaunchedEffect(expression) {
+        if (firstLook) firstLook = false else if (soundOnChange && running) feel.emotion(expression)
+    }
     val expr by rememberUpdatedState(expression)
     val gl by rememberUpdatedState(glasses)
     val lk by rememberUpdatedState(lockProp)
@@ -84,7 +91,7 @@ fun Paige(
     val click = if (onTap != null) Modifier.clickable(
         interactionSource = remember { MutableInteractionSource() }, indication = null
     ) {
-        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        feel.mascotTap()
         pose.trigger(PaigeBrain.tapReaction(taps++)); clock.longValue = SystemClock.uptimeMillis(); wake++
         onTap()
     } else Modifier

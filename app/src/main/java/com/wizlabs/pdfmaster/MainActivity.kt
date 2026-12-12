@@ -29,6 +29,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.Modifier
 import androidx.core.content.FileProvider
 import java.io.File
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 sealed interface Screen {
@@ -86,6 +87,8 @@ class Nav {
 class MainActivity : ComponentActivity() {
     private val nav = Nav()
     private var update: com.wizlabs.update.WizUpdate? = null
+    private val uiScope = kotlinx.coroutines.MainScope()
+    private val feel by lazy { com.wizlabs.pdfmaster.ui.WizFeel(this) { window.decorView } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -95,19 +98,30 @@ class MainActivity : ComponentActivity() {
             WizTheme {
                 val dark = com.wizlabs.pdfmaster.ui.theme.Ruby.dark
                 androidx.compose.runtime.SideEffect { applyBars() }   // bar icon colours follow the in-app theme
-                AppRoot(nav)
+                val motion = rememberMotionOn()
+                LaunchedEffect(motion) { feel.reduceMotion = !motion }
+                CompositionLocalProvider(com.wizlabs.pdfmaster.ui.LocalWizFeel provides feel) { AppRoot(nav) }
             }
         }
         // Play update card (flexible, Home only, English) after the content is set.
         update = createWizUpdate(this)
         PdfUi.hideCard = { update?.hideCard() }
         // A PDF the user just made is the success moment for the rating prompt (Play decides whether it shows).
-        androidx.lifecycle.lifecycleScope.launch { WizMoments.saved.collect { SaveMoment.report(this@MainActivity) } }
+        com.wizlabs.pdfmaster.ui.WizFeel.current = feel
+        uiScope.launch {
+            WizMoments.saved.collect { name ->
+                feel.play(com.wizlabs.pdfmaster.engine.Slot.PDF_SAVED)
+                if (name != null) com.wizlabs.pdfmaster.ui.mascot.PaigeBus.post(com.wizlabs.pdfmaster.engine.PaigeEvent.ScanSaved(name))
+                SaveMoment.report(this@MainActivity)
+            }
+        }
     }
 
     override fun onResume() { super.onResume(); update?.onResume() }
     override fun onPause() { update?.onPause(); super.onPause() }
-    override fun onDestroy() { PdfUi.hideCard = null; update?.onDestroy(); update = null; super.onDestroy() }
+    /** The sound pool lives only while the app is visible. */
+    override fun onStop() { feel.release(); com.wizlabs.ads.WizAds.onActivityStop(); super.onStop() }
+    override fun onDestroy() { uiScope.cancel(); com.wizlabs.pdfmaster.ui.WizFeel.current = null; PdfUi.hideCard = null; update?.onDestroy(); update = null; super.onDestroy() }
 
     /** Edge-to-edge without any API on Play's deprecated list (see WizEdgeToEdge). */
     private fun applyBars() = WizEdgeToEdge.apply(this, com.wizlabs.pdfmaster.ui.theme.ThemePref.darkNow)
@@ -115,11 +129,6 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         com.wizlabs.ads.WizAds.onActivityStart(this)   // session count only; no SDK in this build
-    }
-
-    override fun onStop() {
-        com.wizlabs.ads.WizAds.onActivityStop()
-        super.onStop()
     }
 
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
