@@ -1,30 +1,58 @@
-Wiz PDF Master is a document scanner and PDF tool for your phone. Scan documents to PDF, sign a PDF, fill and sign forms, and fix pages, with no watermark, no account and no subscription. Your files stay on your phone.
+Sign PDF, fill PDF forms and scan documents to PDF offline. Wiz PDF Master is a document scanner with no watermark, a PDF compressor and a PDF reader. No account.
 
-SCAN DOCUMENTS TO PDF
-• Auto edge detection and auto-capture, batch scanning, book mode (two pages from one photo)
-• Clean looks: Magic colour, grayscale, black & white, shadow removal
-• ID card scanner, QR and barcode scanner
-• OCR makes PDFs searchable: Latin, Hindi (Devanagari), Chinese, Japanese and Korean text
+Sign a PDF on your phone, fill in the form, scan the paper copy and send one clean file. No printer, no watermark, no subscription. Your files stay on your phone.
 
-SIGN & FILL FORMS
-• Draw or photograph your signature and place it on one page or all pages
-• Fill & Sign: text, dates, ticks, initials and your saved details
-• Add text and notes to any PDF
+SIGN PDF
+• Draw your signature or photograph it on paper, then place it on one page or on all pages
+• Fill PDF forms: text, dates, ticks, initials and your saved details
+• Add text and notes anywhere on a PDF
+• Your original is never changed: you get a new "(signed)" copy
 
-PDF TOOLS
-• Merge PDF files, split PDF pages, organise pages
-• Compress PDF to a size you choose
+FILL PDF FORM
+• Tap a field and type, tick boxes, add today's date
+• Save your name, address and phone once, then fill the next form in seconds
+• Works offline, with no account
+
+SCAN TO PDF
+• Document scanner with automatic edge detection and auto-capture
+• Batch scan, or book scanner mode: two pages from one photo
+• Clean looks: magic colour, grayscale, black and white, shadow removal
+• ID card scanner, plus a QR and barcode scanner
+• Scan PDF offline, with no watermark
+• OCR makes scans searchable: Latin, Hindi (Devanagari), Chinese, Japanese and Korean text
+
+COMPRESS PDF
+• Compress PDF to a size you choose: 1 MB, 2 MB, 5 MB or your own number
+• Shows the size reached, and warns if the pages would become unreadable
+
+MORE PDF TOOLS
+• Merge PDF files, split pages, organise pages
 • Image to PDF and PDF to JPG
-• Export text (TXT, or Word text only)
+• Export text (TXT, or Word text only), print, share as images or one long image
 • Watermark, page numbers, password protect or unlock
-• Share as images or one long image
+• Back up and restore your library as one ZIP file
 
 PDF READER
-• Fast PDF reader with search, thumbnails, night mode and resume
+• Fast offline PDF reader with search, thumbnails, night mode and resume
 • Read aloud with your phone's voices
 • Folders and favourites to keep things tidy
 
 PRIVACY
 Your scans and PDFs stay on your phone. There is no account to create.
 
+HOW IT WORKS
+1. Tap Scan, or open a PDF from WhatsApp, Gmail or your files.
+2. Sign it, fill the form, or fix the pages.
+3. Compress if the file is too big, then share.
+
+FAQ
+How do I sign a PDF on my phone? Open the PDF, draw or photograph your signature, place it and save a signed copy.
+Can I fill a PDF form without printing? Yes. Tap Fill & Sign, add text, dates and ticks, and save.
+Does it add a watermark? No. Scans and signed PDFs have no watermark.
+How do I compress a PDF to 1 MB? Open Compress, pick 1 MB, and save the smaller copy.
+Can I scan a book? Yes. Book mode splits one photo of an open book into two pages.
+Does it work offline? Yes. Scanning, signing, filling and compressing all work without internet.
+Can it read Hindi text? Yes. OCR supports Hindi (Devanagari) as well as Latin, Chinese, Japanese and Korean.
+
 12 languages. Made by Wiz Labs.
+More from Wiz Labs: Wiz Bill Box, Wiz Snap Notes, Wiz RingTask, Wiz Photo Fit, Wiz DNS Changer.
