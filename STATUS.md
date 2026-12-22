@@ -32,3 +32,10 @@ See `SONNET_TO_HAIKU.md` (Known issues) and `store-assets/PRE_PUBLISH_CHECK.md`.
 | Date | Installs (dashboard) | Install base | Crash rate | ANR rate | Avg rating | Source / gaps |
 |---|---|---|---|---|---|---|
 | 2026-12-06 | 23 | 74.2% | n/a | n/a | n/a | Play dashboard cards; rating and vitals show no data. Not read: 7-day stats, store performance, rating count, D1/D7/D30, utm share |
+
+## KPIs 2026-12-22 (Haiku pull)
+
+| Date | Production (live) | Alpha / closed | Review / publishing | Installs 28 d (card) | Device acq. 28 d | Conversion 90 d | Avg rating | Crash | ANR | Vitals recs | Gaps |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-22 | 15 (2.1.0) install base 70.59 % since Dec 13 | 11 (1.5.1) 2.54 % | app update published (dashboard) | 23 | 9 (-80 %) | 65.43 % | n/a | n/a | n/a | 1: R8 | |
+
