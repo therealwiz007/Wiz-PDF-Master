@@ -3,9 +3,14 @@
 **Scan, sign, fill and fix PDFs — no watermark, no account, no subscription. Your documents stay on your phone.** A Wiz Labs app: document scanner, PDF signer, Fill & Sign, PDF toolkit and fast reader, all processed on-device.
 
 - Package: `com.wizlabs.pdfmaster` · Launcher label: **PDF Master** (full name "Wiz PDF Master" in About) · Play title: *Wiz PDF Master: Scanner & Sign*
-- Version **2.1.0 (15)** (2.0.1 (14) is live) · min Android 8.0 (API 26), target API 36
+- Version **2.2.0 (16)** (2.1.0 (15) is live) · min Android 8.0 (API 26), target API 36
 - Kotlin + Jetpack Compose, **Ruby Ink** look (light + dark), Outfit headings, mascot **Paige**, 12 UI languages
 - Permissions: `CAMERA`, `VIBRATE`, `INTERNET`, `ACCESS_NETWORK_STATE` (Google Play services components, in-app update check and, in a later release, ads). **No ads and no ad SDK in this version.**
+
+## What's new in 2.2.0
+- **Smaller download**: Latin text recognition moved from the APK to the Google Play services model (AAB 37.46 -> 28.3 MB); OCR still on-device
+- **Exam-form compress chips**: 100 / 200 / 500 KB and 1 / 2 / 5 MB
+- `reportFullyDrawn()`, native debug symbols for Play crash reports, extended baseline profile, scan golden-image test set
 
 ## What's new in 2.1.0
 - **Compress to a size you choose**: 1 / 2 / 5 MB chips or your own size; up to 6 real passes, the best quality that fits is kept, and the result says the size reached (or that the target is not reachable without unreadable pages)

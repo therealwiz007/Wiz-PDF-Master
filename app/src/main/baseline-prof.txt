@@ -3,3 +3,9 @@ HSPLcom/wizlabs/pdfmaster/**;->**(**)**
 Lcom/wizlabs/pdfmaster/**;
 Lcom/wizlabs/update/**;
 HSPLcom/wizlabs/update/**;->**(**)**
+# Scan, viewer and home hot paths (explicit, on top of the wildcard above).
+HSPLcom/wizlabs/pdfmaster/ScanEngine;->**(**)**
+HSPLcom/wizlabs/pdfmaster/ViewerScreenKt;->**(**)**
+HSPLcom/wizlabs/pdfmaster/HomeScreenKt;->**(**)**
+HSPLcom/wizlabs/pdfmaster/Library;->**(**)**
+HSPLcom/wizlabs/pdfmaster/Ocr;->**(**)**

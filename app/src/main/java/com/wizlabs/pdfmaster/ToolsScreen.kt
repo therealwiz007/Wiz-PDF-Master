@@ -486,11 +486,15 @@ private fun CompressContent(nav: Nav, src: PdfSource) {
                 WizChip(stringResource(R.string.x_exact_size), preset == null, { preset = null })
                 if (preset == null) {
                     Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(1, 2, 5).forEach { mb ->
-                            val on = inMb && sizeText.replace(',', '.').toDoubleOrNull() == mb.toDouble()
-                            WizChip("$mb ${stringResource(R.string.x_mb)}", on, { sizeText = mb.toString(); inMb = true })
+                    // Exam-form sizes first (India: 100 / 200 / 500 KB), then the MB ones.
+                    listOf(listOf(100, 200, 500) to false, listOf(1, 2, 5) to true).forEach { (sizes, mbRow) ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            sizes.forEach { n ->
+                                val on = inMb == mbRow && sizeText.replace(',', '.').toDoubleOrNull() == n.toDouble()
+                                WizChip("$n ${stringResource(if (mbRow) R.string.x_mb else R.string.x_kb)}", on, { sizeText = n.toString(); inMb = mbRow })
+                            }
                         }
+                        Spacer(Modifier.height(6.dp))
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

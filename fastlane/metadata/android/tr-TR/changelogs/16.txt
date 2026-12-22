@@ -1,0 +1,4 @@
+• Daha küçük indirme: metin tanıma artık Google Play'den geliyor
+• Form boyutlarına tek dokunuşla sıkıştır: 100 KB, 200 KB, 500 KB, 1 MB
+• Daha hızlı açılış ve daha net çökme raporları
+• Aynı araçlar: tara, birleştir, böl, imzala, koru, dönüştür

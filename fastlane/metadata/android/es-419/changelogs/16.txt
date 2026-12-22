@@ -1,0 +1,4 @@
+• Descarga más pequeña: el reconocimiento de texto ahora viene de Google Play
+• Comprime a tamaños de formularios en un toque: 100 KB, 200 KB, 500 KB, 1 MB
+• Inicio más rápido y reportes de fallos más estables
+• Las mismas herramientas: escanear, unir, dividir, firmar, proteger, convertir

@@ -141,6 +141,8 @@ fun HomeScreen(nav: Nav) {
     val recents by Library.recents.collectAsState()
     val index by Library.index.collectAsState()
     val libLoaded by Library.loaded.collectAsState()
+    // Tell the system the home list is usable (startup vitals); only the first call counts.
+    LaunchedEffect(libLoaded) { if (libLoaded) (ctx as? android.app.Activity)?.reportFullyDrawn() }
     var filter by remember { mutableStateOf<LibraryFilter>(LibraryFilter.All) }
     var sort by rememberSaveable { mutableStateOf(SortKey.DATE) }
     var showOpened by rememberSaveable { mutableStateOf(false) }

@@ -2,5 +2,5 @@
     <string name="app_name">PDF Master</string>
     <string name="app_full_name">Wiz PDF Master</string>
     <string name="whats_new_title">What\'s new in %1$s</string>
-    <string name="whats_new_body">• Compress to a size you choose: 1, 2 or 5 MB, or your own\n• Back up and restore your library as one ZIP file\n• Soft sounds and light vibration, with switches in Settings\n• Paige rests when idle\n• Rate the app or send feedback from Settings\n• Translations filled in for 11 languages</string>
+    <string name="whats_new_body">• Smaller download: text recognition now comes from Google Play\n• Compress to exam-form sizes in one tap: 100 KB, 200 KB, 500 KB, 1 MB\n• Faster start-up and steadier crash reports</string>
 </resources>

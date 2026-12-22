@@ -1,23 +1,24 @@
-# SONNET_TO_HAIKU: Wiz PDF Master 2.1.0 (15)
+# SONNET_TO_HAIKU: Wiz PDF Master 2.2.0 (16)
 
-Branch `feat/pdf-master-2.1.0` (from main 421b5aa), pushed; use the branch tip. Build: `testDebugUnitTest assembleRelease bundleRelease` green, **241 tests, 0 failed** (baseline 182). Local release APK/AAB are **debug-signed: never upload them**; the signed AAB comes from CI.
+Branch `feat/pdfmaster-2.2.0` (base `aso/keyword-round-2026-12-20` @ ea79641, which is `main` 4f589ff + fastlane en-US/hi-IN ASO text only). Use the pushed tip (`git rev-parse origin/feat/pdfmaster-2.2.0`). Merge `--no-ff` into main (brings the ASO text too).
 
-## What is in 2.1.0
-Edge-to-edge helper (no deprecated bar APIs) · Paige idle settle (0.0 % idle CPU) · async library load + skeleton · sampled decodes + render cap · `largeHeap` removed · OpenCV loaded from the APK (`useLegacyPackaging=false`) · wiz-update 1.3 card + Play in-app review gate · Rate + Send feedback rows · Paige sound pack + haptics (Sounds / Vibration / Show mascot switches) · compress to target size (1/2/5 MB chips, <=6 passes) · back up / restore ZIP (no permission) · share line + referrer link (switch, ON) · More Wiz apps rows · 231 strings x 11 locales · changelogs/15.txt (12 locales) · privacy policy updated.
-Permissions unchanged: CAMERA, VIBRATE, INTERNET, ACCESS_NETWORK_STATE. Ads stub OFF, no ad SDK.
+## Changes
+- Latin OCR: bundled ML Kit -> `play-services-mlkit-text-recognition:19.0.1` (+ manifest `DEPENDENCIES=ocr`). AAB 37.46 -> 28.27 MB, arm64 download ~20.5 -> ~15.3 MB (estimate).
+- Compress > Exact size: chips 100 / 200 / 500 KB and 1 / 2 / 5 MB.
+- `reportFullyDrawn()` on Home once the library is loaded; baseline-prof.txt extended; `ndk.debugSymbolLevel=FULL` (AAB contains no symbols: nothing to upload).
+- Debug-only scan golden set (`app/src/debug`), changelogs/16.txt x12, README, STATUS, LISTING_COUNTS, evidence in `store-assets/evidence/*-2.2.0.md`.
+- Not changed: screenshots, icon, feature graphic, permissions (CAMERA, VIBRATE, INTERNET, ACCESS_NETWORK_STATE), privacy policy, Data safety.
 
-## Numbers (emulator API 35, release; `store-assets/evidence/measurements-2.1.0.md`)
-- Edge-to-edge dex callers: 6 -> 0 (setStatusBarColor, setNavigationBarColor, cutout). Left: setDecorFitsSystemWindows x1 (ours, via WindowCompat), setSystemUiVisibility x6 (androidx.core, ML Kit barcode, Play core).
-- Idle CPU 5.3 % -> 0.0 %. Cold start median of 5: 562 -> 552 ms. Download arm64 20.36 -> 20.53 MB. Install ~56.6 -> ~42.4 MB. AAB 37.17 -> 37.46 MB (>10 MB: split upload).
-- largeHeap removed after: 34-page import + save with OCR, 50-page save with OCR, compress, 133-page merge, all without OOM on a 192 MB heap.
+## Facts
+applicationId com.wizlabs.pdfmaster · 2.2.0 (16) · minSdk 26 / target 36 / compile 36 · signing: CI secrets KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD (local release is debug-signed, never upload it; verify CI AAB signer CN=Wiz Labs, versionCode 16).
+Build: `gradle --offline --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:bundleRelease :app:assembleRelease` PASS. Tests 241/241. AAB 28,266,447 B (>10 MB: split/join upload). Release APK 47.0 MB.
+Emulator (API 35): versions logged each install; golden set 5/5 PASS; release cold start 5x no crash.
 
-## Known issues / NOT DONE / NOT TESTED
-- NOT TESTED on a phone: sounds audible, haptic feel, camera long sessions on low-RAM phones, API < 35 bar icons, API 36 shots, TalkBack, tablet, review prompt (FakeReviewManager), dark update card, restart bar.
-- NOT DONE: AGP 9.1.1 experiment (optional), measured baseline profile, material-icons-extended replacement, pdfbox CMap removal (kept for CJK), emotion sheet + 10 s recording, premium-bar rows (not picked).
-- Update card string "Smoother and faster" comes from the shared wiz-update master: Opus to reword.
-- Many Compose literals outside `strings_ui.xml` are still English (e.g. several Settings headers).
-- Play edge-to-edge findings can only be read after upload (Haiku step 8b of the old prompt, see HAIKU_COPY_PASTE_PROMPT.md).
-- The debug-seed hook race: starting the seed import twice deletes pages of the first run (debug only, not in release).
+## Known issues / NOT TESTED / NOT DONE
+- **OCR with the Play-services Latin model not proven**: the emulator's Play services would not download it ("Waiting for the text optional module"). Callers swallow the failure (scan saved without text layer). Before >20 % rollout someone with a real phone must scan a page and search a word. Rollback: gradle line back to `com.google.mlkit:text-recognition:16.0.1`.
+- NOT TESTED: chip rows visually, API 26, tablet, font 2.0, RTL, real-phone cold start (emulator fresh-install 667-1016 ms vs 552 ms in 2.1.0, dexopt noise).
+- NOT DONE: OpenCV module trimming (custom build impossible offline), AGP 9/R8 upgrade, native symbols (none exist), translated What's new.
+- Listing says "works offline": still true except the OCR text layer needs the Play model once (fetched after install). Opus may soften wording.
 
-## Evidence
-`store-assets/evidence/*`, `store-assets/qa/2026-12-12/` (0.5 scale shots: Home light/dark, gesture + 3-button nav, keyboard, Settings, backup + restore pickers, compress target chip/progress/result/unreachable, update card, hi, ar RTL, font 2.0, mascot off), `store-assets/POLICY_CHECK.md`, `store-assets/PRE_PUBLISH_CHECK.md`.
+## Release instructions
+Production: new release `16 (2.2.0)`, staged 20 % then 100 % after 3 clean days (15 is live). Notes: changelogs/16.txt per locale. Listing text: push en-US + hi-IN fastlane text from this branch only if not already live; no graphic changes. Declarations unchanged. Decisions: STATUS.md.
