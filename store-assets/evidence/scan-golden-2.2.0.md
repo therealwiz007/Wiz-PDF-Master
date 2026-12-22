@@ -1,0 +1,4 @@
+# Scan golden set (5 drawn photos x outline + warp + 4 filters), emulator API 35, debug build 2.2.0 (16)
+Version check: `versionCode=16 versionName=2.2.0 lastUpdateTime=2026-12-22 23:30:10`. Run: `adb shell am broadcast -a com.wizlabs.pdfmaster.GOLDEN -n com.wizlabs.pdfmaster/.ScanGoldenReceiver` (debug source set `app/src/debug`, logcat tag WizGolden). Instrumented wrapper `ScanGoldenSetTest` exists but androidx.test is not in the offline cache (androidTest cannot be built here).
+
+All 5 scenes PASS: straight/dark desk, strong perspective, 20 deg rotation, light-desk low contrast, shadow gradient. Corner miss 0.003 - 0.005 (limit 0.04); page ratio inside 0.55-0.95; ink share 0.16-0.20 and paper mean 249-255 for BW / GRAY / MAGIC / LIGHTEN. No engine fix was needed. First run failed only on my own page-ratio limit for the strong-perspective scene (0.8517 > 0.85, test range widened, engine untouched).

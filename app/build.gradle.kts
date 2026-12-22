@@ -12,8 +12,8 @@ android {
         applicationId = "com.wizlabs.pdfmaster"
         minSdk = 26
         targetSdk = 36
-        versionCode = 15
-        versionName = "2.1.0"
+        versionCode = 16
+        versionName = "2.2.0"
         // The 12 UI languages (handoff N11); drops the many unused library translations.
         resourceConfigurations += listOf("en", "hi", "es", "pt-rBR", "in", "ar", "ru", "tr", "vi", "fr", "de", "bn")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -26,7 +26,7 @@ android {
         }
         release {
             // Real phones only; Play delivers just the one each device needs from the AAB.
-            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a"); debugSymbolLevel = "FULL" }  // symbols for Play crash reports
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -92,8 +92,8 @@ dependencies {
     implementation("org.opencv:opencv:4.12.0")
     // Writing PDFs (with an invisible OCR text layer) and reading text for search.
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
-    // Text recognition with the model bundled inside the APK (no download, no Play services model).
-    implementation("com.google.mlkit:text-recognition:16.0.1")
+    // Latin text recognition from Google Play services (model downloaded once by Play, not bundled: smaller download).
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
 
     // Provided by Google Play services on the phone (nothing is bundled, the app itself stays offline):
     // the document scanner, text recognition for more scripts, and QR / barcode reading.

@@ -1,0 +1,4 @@
+• Téléchargement plus léger : la reconnaissance de texte vient maintenant de Google Play
+• Compressez aux tailles des formulaires en un geste : 100 Ko, 200 Ko, 500 Ko, 1 Mo
+• Démarrage plus rapide, rapports de plantage plus fiables
+• Mêmes outils : scanner, fusionner, scinder, signer, protéger, convertir

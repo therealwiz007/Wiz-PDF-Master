@@ -22,8 +22,8 @@ data class OcrWord(val text: String, val box: Rect)
 data class OcrResult(val text: String, val words: List<OcrWord>, val width: Int, val height: Int, val lang: OcrLang = OcrLang.LATIN)
 
 /**
- * On-device text recognition. The Latin model ships inside the APK; the other scripts are read by
- * components of Google Play services on the phone, and only when the user chose them.
+ * On-device text recognition. All scripts, Latin included, are read by
+ * components of Google Play services on the phone (Latin is fetched by Play once); others only when the user chose them.
  */
 object Ocr {
     private val recognizer by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }

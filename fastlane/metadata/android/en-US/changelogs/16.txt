@@ -1,0 +1,4 @@
+• Smaller download: text recognition now comes from Google Play
+• Compress to exam-form sizes in one tap: 100 KB, 200 KB, 500 KB, 1 MB
+• Faster start-up and steadier crash reports
+• Same tools as before: scan, merge, split, sign, protect, convert
