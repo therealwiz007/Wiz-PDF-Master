@@ -1,4 +1,12 @@
-# STATUS: PDF Master 2.1.0 (15)
+# STATUS: PDF Master 2.2.0 (16) (build done 2026-12-22, not uploaded)
+
+Branch `feat/pdfmaster-2.2.0` (from `aso/keyword-round-2026-12-20` @ ea79641). Previous 2.1.0 notes below. Play: 2.1.0 (15) live.
+- Built: Latin OCR via Play services (AAB 37.5 -> 28.3 MB, arm64 download ~20.5 -> 15.3 MB), exam-size compress chips 100/200/500 KB, `reportFullyDrawn`, extended baseline profile, `debugSymbolLevel=FULL` (no symbols exist), scan golden set (debug receiver, 5/5 PASS), changelogs 16 x12, LISTING_COUNTS refreshed. Evidence: `store-assets/evidence/*-2.2.0.md`.
+- Install-version log: debug `versionCode=16 versionName=2.2.0 lastUpdateTime=2026-12-22 23:29:16 / 23:30:10 / 23:31:12`, release `23:33:55`.
+- Decisions: (1) base on the ASO branch (only fastlane changes); (2) OpenCV module trimming NOT possible offline (full prebuilt aar) -> debt; (3) features already present, only chips added (matrix); (4) androidTest cannot build offline (androidx.test not cached), golden set runs through a debug-only receiver, wrapper test kept for CI; (5) English What's new text updated, no translations (only English existed); (6) AGP 9 not attempted (plan).
+- RISK: Play-services Latin model could not be downloaded on the emulator: OCR success NOT TESTED; check on a real phone before >20 %.
+
+# (previous) STATUS: PDF Master 2.1.0 (15)
 
 Branch `feat/pdf-master-2.1.0` (from `main` @ `421b5aa`). Implementation by Claude Sonnet 5.5, 2026-12-12. Play state: 2.0.1 (14) is live at 100 %; 2.1.0 (15) is built and tested here, **not uploaded** (Haiku step). Earlier STATUS text (2.0.0) is in git history.
 
